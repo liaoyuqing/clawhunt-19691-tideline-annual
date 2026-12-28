@@ -1,0 +1,10 @@
+node_modules/
+.next/
+data/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal
+tsconfig.tsbuildinfo
+.DS_Store
+clean/

@@ -1,0 +1,635 @@
+{
+  "schema": "tideline-verifier/1",
+  "app": "initial",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32"
+  },
+  "startedAt": "2026-12-28T17:06:54.346Z",
+  "finishedAt": "2026-12-28T17:07:57.552Z",
+  "suites": [
+    {
+      "id": "smoke",
+      "title": "启动与旧功能冒烟",
+      "passed": true,
+      "tests": [
+        {
+          "id": "smoke-health",
+          "name": "健康检查",
+          "kind": "smoke",
+          "expected": "GET /api/health 返回 200 且 ok=true",
+          "actual": "HTTP 200, ok=true",
+          "status": "passed",
+          "durationMs": 333
+        },
+        {
+          "id": "smoke-pages",
+          "name": "页面可访问",
+          "kind": "smoke",
+          "expected": "清单/新建/物种列表/物种详情页面返回 200，根路径跳转到清单",
+          "actual": "pages 200; / -> /surveys",
+          "status": "passed",
+          "durationMs": 690
+        },
+        {
+          "id": "smoke-catalog",
+          "name": "站点与物种基础数据",
+          "kind": "smoke",
+          "expected": "6 个站点按编号升序；物种含 TL-001..TL-009 与 TL-042",
+          "actual": "stations=6, taxa=10",
+          "status": "passed",
+          "durationMs": 55
+        },
+        {
+          "id": "smoke-raw",
+          "name": "原始导出可用",
+          "kind": "smoke",
+          "expected": "GET /api/export/raw.csv 返回 200 text/csv，前 10 列保持旧版列序",
+          "actual": "headerCols=10, rows=96",
+          "status": "passed",
+          "durationMs": 29
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "旧版清单回归（不依赖新规则）",
+      "passed": true,
+      "tests": [
+        {
+          "id": "baseline-create-get",
+          "name": "创建草稿并读取详情",
+          "kind": "business",
+          "expected": "POST 创建草稿 201；GET 详情保留站点/日期/备注，观察数为 0",
+          "actual": "id=25, status=draft",
+          "status": "passed",
+          "durationMs": 107
+        },
+        {
+          "id": "baseline-update-draft",
+          "name": "草稿可修改站点/日期/备注",
+          "kind": "business",
+          "expected": "PATCH 草稿 200，字段持久化",
+          "actual": "PATCH 200, fields persisted",
+          "status": "passed",
+          "durationMs": 117
+        },
+        {
+          "id": "baseline-observations",
+          "name": "观察增删与计数",
+          "kind": "business",
+          "expected": "添加两条、删除一条后详情与列表观察数均为 1",
+          "actual": "id=27, remainingObs=1",
+          "status": "passed",
+          "durationMs": 216
+        },
+        {
+          "id": "baseline-submit-locks",
+          "name": "提交后锁定",
+          "kind": "business",
+          "expected": "提交 200；再次 PATCH/加观察/提交均 409 SURVEY_LOCKED",
+          "actual": "id=28, locks ok",
+          "status": "passed",
+          "durationMs": 194
+        },
+        {
+          "id": "baseline-list-filters",
+          "name": "列表筛选",
+          "kind": "business",
+          "expected": "按站点/状态/日期筛选只返回匹配项；非法 status 返回 422",
+          "actual": "filtered=1",
+          "status": "passed",
+          "durationMs": 813
+        },
+        {
+          "id": "baseline-raw-legacy",
+          "name": "原始 CSV 旧列",
+          "kind": "business",
+          "expected": "已提交与草稿观察均出现在 raw.csv；旧 10 列的值与接口一致",
+          "actual": "rawCols=10, submittedRow+ draftRow present",
+          "status": "passed",
+          "durationMs": 131
+        },
+        {
+          "id": "baseline-taxon-api-page",
+          "name": "旧物种页与 API",
+          "kind": "business",
+          "expected": "/api/taxa/TL-001 返回 200；/taxa/TL-001 页面 200 且含中文名；不存在物种 404",
+          "actual": "species API/page 200, missing 404",
+          "status": "passed",
+          "durationMs": 111
+        }
+      ]
+    },
+    {
+      "id": "annual-seed",
+      "title": "种子数据的年报口径",
+      "passed": false,
+      "tests": [
+        {
+          "id": "annual-seed-2026",
+          "name": "2026 种子年报精确值",
+          "kind": "business",
+          "expected": "全体 species=11, possible=3, probable=2, confirmed=3, composite=12；各站点按编号升序",
+          "actual": "",
+          "status": "failed",
+          "error": "GET /api/annual?year=2026: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 30
+        },
+        {
+          "id": "annual-seed-2025",
+          "name": "2025 种子年报精确值",
+          "kind": "business",
+          "expected": "全体 species=8, possible=0, probable=0, confirmed=0, composite=2",
+          "actual": "",
+          "status": "failed",
+          "error": "GET /api/annual?year=2025: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 12
+        },
+        {
+          "id": "annual-seed-oracle",
+          "name": "种子年报与 raw.csv 独立重算一致",
+          "kind": "business",
+          "expected": "2025 与 2026 的 /api/annual 均等于 verifier 从 raw.csv 独立聚合的结果",
+          "actual": "",
+          "status": "failed",
+          "error": "GET /api/annual?year=2025: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 11
+        },
+        {
+          "id": "annual-seed-legacy-status",
+          "name": "历史强度缺项/越界标记",
+          "kind": "business",
+          "expected": "种子 5/7/8 标记 legacy-incomplete 并保留原值；24 为有效强度且有 TL-042 观察；25/26/27/29 有效",
+          "actual": "",
+          "status": "failed",
+          "error": "survey 5 effortStatus: expected \"legacy-incomplete\", got undefined",
+          "durationMs": 11
+        },
+        {
+          "id": "annual-seed-taxa-split",
+          "name": "种子分类拆分结构",
+          "kind": "business",
+          "expected": "12 个分类档案；TL-042 为非叶种；TL-042A/B 的 parentCode 为 TL-042",
+          "actual": "",
+          "status": "failed",
+          "error": "taxon count: expected 12, got 10",
+          "durationMs": 8
+        }
+      ]
+    },
+    {
+      "id": "effort",
+      "title": "变更 01 · 观测强度",
+      "passed": false,
+      "tests": [
+        {
+          "id": "effort-draft-may-omit",
+          "name": "草稿可暂缺强度，提交时被拒",
+          "kind": "business",
+          "expected": "只给站点/日期的草稿 201 且 effortStatus=incomplete；提交返回 422 EFFORT_INVALID 且含 protocol、durationMinutes",
+          "actual": "",
+          "status": "failed",
+          "error": "effortStatus when keys omitted: expected \"incomplete\", got undefined",
+          "durationMs": 33
+        },
+        {
+          "id": "effort-draft-rejects-invalid",
+          "name": "草稿拒绝非法强度值",
+          "kind": "business",
+          "expected": "非枚举 protocol、0/1441/小数/字符串用时、静止+路程、样线+0/100001/小数路程均 422 EFFORT_INVALID 并指出字段",
+          "actual": "",
+          "status": "failed",
+          "error": "bad protocol: expected HTTP 422, got 201: {\"survey\":{\"id\":34,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\",\"surveyDate\":\"2026-06-15\",\"status\":\"draft\",\"observer\":\"未署名巡护员\",\"protocol\":\"casual\",\"durationMinutes\":60,\"distanceMeters\":null,\"notes\":\"verifier\",\"createdAt\":\"2026-12-28T17:07:03.324Z\",\"submittedAt\":null,\"observationCount\":0}}",
+          "durationMs": 20
+        },
+        {
+          "id": "effort-draft-accepts-boundaries",
+          "name": "边界值可保存",
+          "kind": "business",
+          "expected": "stationary 1/1440 分钟、traveling 1/1 与 1440/100000 可建草稿；traveling 缺路程草稿 incomplete",
+          "actual": "",
+          "status": "failed",
+          "error": "stationary 1: expected \"valid\", got undefined",
+          "durationMs": 31
+        },
+        {
+          "id": "effort-patch-rules",
+          "name": "PATCH 合并校验",
+          "kind": "business",
+          "expected": "PATCH 后整体校验：转 stationary 未清路程 422；清空后 200；路程/用时越界 422；traveling 缺路程草稿允许",
+          "actual": "",
+          "status": "failed",
+          "error": "PATCH stationary+distance: expected HTTP 422, got 200: {\"survey\":{\"id\":36,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\",\"surveyDate\":\"2026-06-15\",\"status\":\"draft\",\"observer\":\"未署名巡护员\",\"protocol\":\"stationary\",\"durationMinutes\":60,\"distanceMeters\":100,\"notes\":\"verifier\",\"createdAt\":\"2026-12-28T17:07:03.373Z\",\"submittedAt\":null,\"observationCount\":0}}",
+          "durationMs": 69
+        },
+        {
+          "id": "effort-submit-requirements",
+          "name": "提交完整性",
+          "kind": "business",
+          "expected": "缺 protocol / durationMinutes / traveling 的路程分别 422 并指出字段；补全后提交 200；submittedAt 非空",
+          "actual": "",
+          "status": "failed",
+          "error": "traveling submit without distance: expected HTTP 422, got 200: {\"survey\":{\"id\":37,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\",\"surveyDate\":\"2026-06-03\",\"status\":\"submitted\",\"observer\":\"未署名巡护员\",\"protocol\":\"traveling\",\"durationMinutes\":60,\"distanceMeters\":null,\"notes\":\"verifier\",\"createdAt\":\"2026-12-28T17:07:03.441Z\",\"submittedAt\":\"2026-12-28T17:07:03.474Z\",\"observationCount\":1}}",
+          "durationMs": 65
+        },
+        {
+          "id": "effort-submitted-locked",
+          "name": "已提交清单锁定",
+          "kind": "business",
+          "expected": "PATCH、加观察、删观察、再次提交均 409 SURVEY_LOCKED",
+          "actual": "id=38, locked",
+          "status": "passed",
+          "durationMs": 243
+        },
+        {
+          "id": "effort-legacy-preserved",
+          "name": "旧值保留",
+          "kind": "business",
+          "expected": "种子 5 的 120/3100、8 的 2000/0 原值不变并标记 legacy-incomplete；24 保持有效",
+          "actual": "",
+          "status": "failed",
+          "error": "survey 5 effortStatus: expected \"legacy-incomplete\", got undefined",
+          "durationMs": 8
+        },
+        {
+          "id": "effort-basic-validation",
+          "name": "基础字段校验与错误结构",
+          "kind": "business",
+          "expected": "不存在的日期/站点、超长备注、非法个体数返回 422 VALIDATION_ERROR 及字段；error 结构含 code/message/fields",
+          "actual": "basic validation + error envelope ok",
+          "status": "passed",
+          "durationMs": 99
+        }
+      ]
+    },
+    {
+      "id": "taxon",
+      "title": "变更 02 · 分类修订与生效日",
+      "passed": false,
+      "tests": [
+        {
+          "id": "taxon-selectable-by-date",
+          "name": "按巡护日期返回可用物种",
+          "kind": "business",
+          "expected": "2026-10-31 可选 TL-001..TL-009 + TL-042 共 10 个；2026-11-01 可选 TL-001..TL-009 + TL-042A/B 共 11 个；非法日期 422",
+          "actual": "",
+          "status": "failed",
+          "error": "pre-split isEffective flags",
+          "durationMs": 8
+        },
+        {
+          "id": "taxon-pre-split-rejects-children",
+          "name": "生效日前只许父码",
+          "kind": "business",
+          "expected": "2026-10-31 草稿加 TL-042A/B 返回 422 TAXON_NOT_EFFECTIVE；不存在码 TAXON_UNKNOWN；TL-042 与 TL-001 成功",
+          "actual": "",
+          "status": "failed",
+          "error": "pre-split TL-042A: expected HTTP 422, got 404: {\"error\":{\"code\":\"NOT_FOUND\",\"message\":\"物种不存在\",\"fields\":[\"code\"]}}",
+          "durationMs": 61
+        },
+        {
+          "id": "taxon-post-split-rejects-parent",
+          "name": "生效日起只许子码",
+          "kind": "business",
+          "expected": "2026-11-01 草稿加 TL-042 返回 422 TAXON_RETIRED；TL-042A/B 与 TL-001 成功",
+          "actual": "",
+          "status": "failed",
+          "error": "post-split parent: expected HTTP 422, got 201: {\"observation\":{\"id\":105,\"surveyId\":41,\"taxonCode\":\"TL-042\",\"taxonName\":\"潮线柳莺复合群\",\"individuals\":1,\"note\":\"\",\"createdAt\":\"2026-12-28T17:07:03.984Z\"}}",
+          "durationMs": 129
+        },
+        {
+          "id": "taxon-boundary-submit",
+          "name": "生效日前一天父码可提交",
+          "kind": "business",
+          "expected": "2026-10-31 含 TL-042 观察且强度有效的清单可提交，观察不被改写",
+          "actual": "id=42, submitted with historical parent code",
+          "status": "passed",
+          "durationMs": 127
+        },
+        {
+          "id": "taxon-reschedule-revalidation",
+          "name": "改期后提交整体重验",
+          "kind": "business",
+          "expected": "跨期改期不自动改写观察；提交按新日期重验并返回 422；改回后提交成功",
+          "actual": "",
+          "status": "failed",
+          "error": "submit A after reschedule: expected HTTP 422, got 200: {\"survey\":{\"id\":43,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\",\"surveyDate\":\"2026-11-05\",\"status\":\"submitted\",\"observer\":\"未署名巡护员\",\"protocol\":\"stationary\",\"durationMinutes\":60,\"distanceMeters\":null,\"notes\":\"verifier\",\"createdAt\":\"2026-12-28T17:07:04.181Z\",\"submittedAt\":\"2026-12-28T17:07:04.272Z\",\"observationCount\":1}}",
+          "durationMs": 120
+        },
+        {
+          "id": "taxon-seed-cross-period-draft",
+          "name": "种子跨期草稿重验",
+          "kind": "business",
+          "expected": "种子 28（2026-10-30 草稿含 TL-042A）提交 422 TAXON_NOT_EFFECTIVE；改期到 2026-11-01 后提交 200",
+          "actual": "",
+          "status": "failed",
+          "error": "seed 28 status before: expected \"draft\", got \"submitted\"",
+          "durationMs": 7
+        },
+        {
+          "id": "taxon-history-not-rewritten",
+          "name": "历史提交保留旧码",
+          "kind": "business",
+          "expected": "种子 24（2026-11-07 已提交）观察仍为 TL-042；/api/taxa/TL-042 显示复合群及两个子种",
+          "actual": "",
+          "status": "failed",
+          "error": "TL-042 isLeaf: expected false, got undefined",
+          "durationMs": 14
+        },
+        {
+          "id": "taxon-unknown-detail-404",
+          "name": "未知物种详情 404",
+          "kind": "business",
+          "expected": "GET /api/taxa/TL-999 返回 404",
+          "actual": "HTTP 404",
+          "status": "passed",
+          "durationMs": 9
+        }
+      ]
+    },
+    {
+      "id": "breeding",
+      "title": "变更 03 · 繁殖证据分级",
+      "passed": false,
+      "tests": [
+        {
+          "id": "breeding-codes-and-validation",
+          "name": "六码与非法码",
+          "kind": "business",
+          "expected": "P1/P2/R1/R2/C1/C2 均可保存并映射到 correct level；空值视为未记录；C3/p1/X1/数字 返回 422 BAD_BREEDING_CODE",
+          "actual": "",
+          "status": "failed",
+          "error": "breedingCode P1: expected \"P1\", got undefined",
+          "durationMs": 56
+        },
+        {
+          "id": "breeding-raw-preserves-code",
+          "name": "原始导出保留原码",
+          "kind": "business",
+          "expected": "raw.csv 表头精确为旧 10 列 + protocol,duration_minutes,distance_meters,breeding_code；新观察保留 P1/C2 原码",
+          "actual": "",
+          "status": "failed",
+          "error": "raw.csv header exact order: expected [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"], got [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]",
+          "durationMs": 105
+        },
+        {
+          "id": "breeding-annual-exclusive",
+          "name": "年报繁殖等级互斥且取最高",
+          "kind": "business",
+          "expected": "2027 数据：全体 species=7, possible=1, probable=2, confirmed=3, composite=0；站点可与全体不同（去重）",
+          "actual": "",
+          "status": "failed",
+          "error": "GET annual 2027: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 636
+        },
+        {
+          "id": "breeding-detail-fields",
+          "name": "详情返回繁殖码与分级",
+          "kind": "business",
+          "expected": "GET /api/surveys/:id 的观察含 breedingCode=C1 与 breedingLevel=confirmed",
+          "actual": "",
+          "status": "failed",
+          "error": "detail breedingCode: expected \"C1\", got undefined",
+          "durationMs": 102
+        }
+      ]
+    },
+    {
+      "id": "annual",
+      "title": "变更 04 · 年报 JSON 与 CSV",
+      "passed": false,
+      "tests": [
+        {
+          "id": "annual-oracle-2026",
+          "name": "动态 2026 年报与独立重算一致",
+          "kind": "business",
+          "expected": "/api/annual?year=2026 等于从 raw.csv 独立聚合的结果（含前序用例新增清单）",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2026: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 8
+        },
+        {
+          "id": "annual-oracle-2027",
+          "name": "动态 2027 年报与独立重算一致",
+          "kind": "business",
+          "expected": "/api/annual?year=2027 等于独立聚合结果",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2027: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 11
+        },
+        {
+          "id": "annual-bad-year",
+          "name": "年份参数校验",
+          "kind": "business",
+          "expected": "缺失/1999/2101/非整数/非四位年份返回 400 BAD_YEAR；annual.csv 非法年份同样 400",
+          "actual": "",
+          "status": "failed",
+          "error": "annual: expected HTTP 400, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 12
+        },
+        {
+          "id": "annual-empty-year",
+          "name": "空年份为零",
+          "kind": "business",
+          "expected": "2030 无数据：200，全体全 0，站点 6 行按编号升序且全 0",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2030: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 15
+        },
+        {
+          "id": "annual-deterministic",
+          "name": "重算确定性",
+          "kind": "business",
+          "expected": "连续两次请求 /api/annual 与 /api/annual.csv 的文本完全一致",
+          "actual": "",
+          "status": "failed",
+          "error": "annual first: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 23
+        },
+        {
+          "id": "annual-json-shape",
+          "name": "年报 JSON 契约结构",
+          "kind": "business",
+          "expected": "顶层含 year/overall/stations；成员为整数；站点点名与站点接口一致并按编号升序",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2026: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 10
+        },
+        {
+          "id": "annual-csv-oracle",
+          "name": "年度 CSV 与 JSON/独立重算一致",
+          "kind": "business",
+          "expected": "annual.csv 表头 9 列；overall 行 + 6 站点行；2026/2027 与独立重算逐格一致；Content-Disposition 含 annual-<year>.csv",
+          "actual": "",
+          "status": "failed",
+          "error": "annual.csv 2026: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 14
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "title": "原始导出兼容与 CSV 细节",
+      "passed": false,
+      "tests": [
+        {
+          "id": "csv-raw-header-order",
+          "name": "raw.csv 列序固定",
+          "kind": "business",
+          "expected": "raw.csv 表头精确为旧 10 列 + protocol,duration_minutes,distance_meters,breeding_code",
+          "actual": "",
+          "status": "failed",
+          "error": "raw.csv header: expected [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"], got [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]",
+          "durationMs": 11
+        },
+        {
+          "id": "csv-raw-matches-api",
+          "name": "raw.csv 行与接口数据一致",
+          "kind": "business",
+          "expected": "raw.csv 每个观察一行；抽样的旧 10 列与清单详情一致；新 4 列与详情一致",
+          "actual": "",
+          "status": "failed",
+          "error": "protocol: expected \"stationary\", got undefined",
+          "durationMs": 39
+        },
+        {
+          "id": "csv-raw-quoting",
+          "name": "含逗号/引号/换行的字段",
+          "kind": "business",
+          "expected": "带逗号、双引号、换行的备注经 CSV 转义后可被标准解析器还原；草稿行仍保留；breeding_code 原码保留",
+          "actual": "",
+          "status": "failed",
+          "error": "breeding code round-trip: expected \"P1\", got undefined",
+          "durationMs": 71
+        },
+        {
+          "id": "csv-raw-count-and-legacy",
+          "name": "raw.csv 总行数与旧值",
+          "kind": "business",
+          "expected": "raw.csv 行数等于全部清单观察数之和；草稿与已提交都在；种子 8 的 2000/0 原值保留；种子 24 的 TL-042 行仍在",
+          "actual": "",
+          "status": "failed",
+          "error": "seed 8 protocol: expected \"traveling\", got undefined",
+          "durationMs": 22
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "title": "变更 04 · 页面交互与窄屏可操作性",
+      "passed": false,
+      "tests": [
+        {
+          "id": "ui-keyboard-flow",
+          "name": "键盘筛选→新建→改期→录观察→提交",
+          "kind": "business",
+          "expected": "390px 窄屏下可筛选、新建草案、切换日期更新物种选项、添加 C1 繁殖观察并提交；无横向溢出",
+          "actual": "",
+          "status": "failed",
+          "error": "page.selectOption: Error: Element is not a <select> element\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"protocol\"]')\u001b[22m\n\u001b[2m    - locator resolved to <input value=\"\" type=\"text\" id=\"new-protocol\" data-testid=\"protocol\"/>\u001b[22m\n\u001b[2m  - attempting select option action\u001b[22m\n\u001b[2m    - waiting for element to be visible and enabled\u001b[22m\n",
+          "durationMs": 2902
+        },
+        {
+          "id": "ui-error-annual-taxa",
+          "name": "提交错误提示、年报页与物种页",
+          "kind": "business",
+          "expected": "跨期草稿点击提交显示 TAXON_RETIRED 且仍为草稿；年报页年份切换、6 站点行与下载链接正确；TL-042 页展示未细分复合群与 2 个子种链接",
+          "actual": "",
+          "status": "failed",
+          "error": "page.waitForSelector: Timeout 20000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('[data-testid=\"form-error\"]') to be visible\u001b[22m\n",
+          "durationMs": 21323
+        }
+      ]
+    },
+    {
+      "id": "persistence",
+      "title": "重启后数据持久化",
+      "passed": false,
+      "tests": [
+        {
+          "id": "persistence-restart",
+          "name": "清单/观察/年报在重启后保持",
+          "kind": "business",
+          "expected": "创建并提交 2029 清单后重启服务：详情、raw.csv 行、2029 年报与 oracle 均保持不变",
+          "actual": "",
+          "status": "failed",
+          "error": "annual before restart: expected HTTP 200, got 404: <!DOCTYPE html><!--e2Y2TsN0Q1cqVJU8bsoKR--><html lang=\"zh-CN\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/css/1cd5ece459cd95b6.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/webpack-b8c4e3aba21c3043.js\"/><script src=\"/_next/static/chunks/2c35",
+          "durationMs": 101
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "规模数据下的年报正确性与宽松时延上界",
+      "passed": false,
+      "tests": [
+        {
+          "id": "performance-scale-annual",
+          "name": "2028 年 80 清单 × 4 观察",
+          "kind": "business",
+          "expected": "通过 HTTP 创建 80 个已提交清单（320 条观察）；annual 2028 三次请求均等于 raw.csv 独立重算，最大耗时 < 15000ms（仅宽松上界），annual.csv 同口径",
+          "actual": "",
+          "status": "failed",
+          "error": "raw.csv is missing column protocol",
+          "durationMs": 17013
+        }
+      ]
+    },
+    {
+      "id": "migration",
+      "title": "旧版数据库就地迁移",
+      "passed": false,
+      "tests": [
+        {
+          "id": "migration-v1-data-preserved",
+          "name": "v1 数据迁移后完整保留",
+          "kind": "business",
+          "expected": "用 initial 的 db:reset 生成 v1 库，再执行候选的 db:migrate：24 清单/96 观察保留；5/7/8 标记 legacy-incomplete；24 仍为已提交含 TL-042；分类 12 个含子种",
+          "actual": "",
+          "status": "failed",
+          "error": "migrated survey 5 effortStatus: expected \"legacy-incomplete\", got undefined",
+          "durationMs": 9557
+        },
+        {
+          "id": "migration-raw-and-annual",
+          "name": "迁移后 raw.csv 与年报口径",
+          "kind": "business",
+          "expected": "raw.csv 表头 14 列、96 条数据行；2025/2026 年报与 raw.csv oracle 一致；2026 复合记录>0",
+          "actual": "",
+          "status": "failed",
+          "error": "raw.csv header after migration: expected [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"], got [\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]",
+          "durationMs": 297
+        },
+        {
+          "id": "migration-new-rules-active",
+          "name": "迁移后新规则生效",
+          "kind": "business",
+          "expected": "迁移库上新建 2026-11-01 清单：缺强度提交 422；加 TL-042 422 TAXON_RETIRED；TL-042A+非法繁殖码 422 BAD_BREEDING_CODE；补全后可提交",
+          "actual": "",
+          "status": "failed",
+          "error": "submit missing effort after migration: expected HTTP 422, got 200: {\"survey\":{\"id\":25,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\",\"surveyDate\":\"2026-11-01\",\"status\":\"submitted\",\"observer\":\"未署名巡护员\",\"protocol\":null,\"durationMinutes\":null,\"distanceMeters\":null,\"notes\":\"迁移后新单\",\"createdAt\":\"2026-12-28T17:07:57.511Z\",\"submittedAt\":\"2026-12-28T17:07:57.536Z\",\"observationCount\":0}}",
+          "durationMs": 57
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "exitCode": 1,
+    "total": 54,
+    "passed": 15,
+    "failed": 39,
+    "smoke": {
+      "total": 4,
+      "passed": 4
+    },
+    "business": {
+      "total": 50,
+      "passed": 11
+    }
+  }
+}

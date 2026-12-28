@@ -1,0 +1,134 @@
+﻿# clean copy reproduction log (copy excludes node_modules, .next, data, tsbuildinfo)
+
+## root pnpm install (playwright-core)
+cmd: pnpm install --frozen-lockfile --offline 2>&1 | Select-Object -Last 6
+Progress: resolved 1, reused 1, downloaded 0, added 1, done
+
+devDependencies:
++ playwright-core 1.66.1
+
+Done in 4.6s using pnpm v11.28.5
+EXIT=0
+
+## initial pnpm install
+cmd: pnpm --dir initial install --frozen-lockfile --offline --reporter=append-only 2>&1 | Select-Object -Last 4
++ @types/react-dom 19.3.0
++ typescript 5.9.3
+
+Done in 1m 24.7s using pnpm v11.28.5
+EXIT=0
+
+## initial db:reset
+cmd: pnpm --dir initial db:reset 2>&1 | Select-Object -Last 3
+reset ok surveys=24 observations=96 dataDir=E:\AI接单\Clawhunt\delivery\work\19691\clean\initial\data
+(node:49344) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+EXIT=0
+
+## initial typecheck
+cmd: pnpm --dir initial typecheck 2>&1 | Select-Object -Last 3
+node.exe : $ tsc --noEmit
+所在位置 E:\nodejs\pnpm.ps1:16 字符: 5
++     & "$basedir/node$exe"  "$basedir/node_modules/corepack/dist/pnpm. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsc --noEmit:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+EXIT=0
+
+## initial build
+cmd: pnpm --dir initial build 2>&1 | Select-Object -Last 8
+  ├ chunks/2c3511fe-9d4b460a5ed51497.js     54.2 kB
+  ├ chunks/516-814b898744a88c3a.js          45.7 kB
+  └ other shared chunks (total)             1.94 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+EXIT=0
+
+## reference pnpm install
+cmd: pnpm --dir reference install --frozen-lockfile --offline --reporter=append-only 2>&1 | Select-Object -Last 4
++ @types/react-dom 19.3.0
++ typescript 5.9.3
+
+Done in 14.1s using pnpm v11.28.5
+EXIT=0
+
+## reference db:reset
+cmd: pnpm --dir reference db:reset 2>&1 | Select-Object -Last 3
+reset ok surveys=30 observations=114 dataDir=E:\AI接单\Clawhunt\delivery\work\19691\clean\reference\data
+(node:24940) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+EXIT=0
+
+## reference typecheck
+cmd: pnpm --dir reference typecheck 2>&1 | Select-Object -Last 3
+node.exe : $ tsc --noEmit
+所在位置 E:\nodejs\pnpm.ps1:16 字符: 5
++     & "$basedir/node$exe"  "$basedir/node_modules/corepack/dist/pnpm. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsc --noEmit:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+EXIT=0
+
+## reference build
+cmd: pnpm --dir reference build 2>&1 | Select-Object -Last 8
+  ├ chunks/2c3511fe-9d4b460a5ed51497.js     54.2 kB
+  ├ chunks/516-814b898744a88c3a.js          45.7 kB
+  └ other shared chunks (total)             1.94 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+EXIT=0
+
+## alt pnpm install
+cmd: pnpm --dir variants/alt install --frozen-lockfile --offline --reporter=append-only 2>&1 | Select-Object -Last 4
++ @types/react-dom 19.3.0
++ typescript 5.9.3
+
+Done in 20.5s using pnpm v11.28.5
+EXIT=0
+
+## alt db:reset
+cmd: pnpm --dir variants/alt db:reset 2>&1 | Select-Object -Last 3
+reset ok surveys=30 observations=114 dataDir=E:\AI接单\Clawhunt\delivery\work\19691\clean\variants\alt\data
+(node:32592) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+EXIT=0
+
+## alt typecheck
+cmd: pnpm --dir variants/alt typecheck 2>&1 | Select-Object -Last 3
+node.exe : $ tsc --noEmit
+所在位置 E:\nodejs\pnpm.ps1:16 字符: 5
++     & "$basedir/node$exe"  "$basedir/node_modules/corepack/dist/pnpm. ...
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ($ tsc --noEmit:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+EXIT=0
+
+## alt build
+cmd: pnpm --dir variants/alt build 2>&1 | Select-Object -Last 6
+  └ other shared chunks (total)             1.94 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+EXIT=0
+
+## reference verifier full (clean copy)
+cmd: node verifier/run.mjs --app-dir reference --skip-build --out clean-reference.json 2>&1
+[verifier] smoke: 4/4 passed
+[verifier] baseline: 7/7 passed
+[verifier] annual-seed: 5/5 passed
+[verifier] effort: 8/8 passed
+[verifier] taxon: 8/8 passed
+[verifier] breeding: 4/4 passed
+[verifier] annual: 7/7 passed
+[verifier] csv: 4/4 passed
+[verifier] ui: 2/2 passed
+[verifier] persistence: 1/1 passed
+[verifier] performance: 1/1 passed
+[verifier] migration: 3/3 passed
+[verifier] summary: total=54 passed=54 failed=0 exit=0
+EXIT=0

@@ -1,0 +1,15 @@
+{
+  "name": "tideline-annual-benchmark",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Original full-stack requirements-change task package for the fictional TIDELINE bird observatory",
+  "scripts": {
+    "verify:reference": "node verifier/run.mjs --app-dir reference --out evidence/reference.json",
+    "verify:alt": "node verifier/run.mjs --app-dir variants/alt --out evidence/alt.json",
+    "verify:manifest": "node verifier/manifest.mjs",
+    "provenance": "node scripts/provenance.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1"
+  }
+}
