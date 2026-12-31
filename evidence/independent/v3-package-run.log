@@ -1,0 +1,19 @@
+# v3 package rerun 2026-12-31T13:11:11.796Z node=v22.22.2
+## official verifier runs (v3)
+[verify reference] exit=0 ms=40202 [verifier] persistence: 1/1 passed | [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=54 failed=0 exit=0
+[verify alt] exit=0 ms=35793 [verifier] persistence: 1/1 passed | [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=54 failed=0 exit=0
+[verify initial-baseline] exit=0 ms=6816 [verifier] smoke: 4/4 passed | [verifier] baseline: 7/7 passed | [verifier] summary: total=11 passed=11 failed=0 exit=0
+[verify initial-full] exit=1 ms=47057 [verifier] persistence: 0/1 passed | [verifier] performance: 0/1 passed | [verifier] migration: 0/3 passed | [verifier] summary: total=54 passed=15 failed=39 exit=1
+[verify control-browser-only] exit=1 ms=37178 [verifier] persistence: 1/1 passed | [verifier] performance: 1/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=49 failed=5 exit=1
+[verify control-created-at] exit=1 ms=41793 [verifier] persistence: 1/1 passed | [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=48 failed=6 exit=1
+[verify control-annual-parent] exit=1 ms=49840 [verifier] persistence: 1/1 passed | [verifier] performance: 0/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=45 failed=9 exit=1
+[verify control-hardcoded-annual] exit=1 ms=40686 [verifier] persistence: 0/1 passed | [verifier] performance: 0/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=47 failed=7 exit=1
+## official exit codes: reference=0 alt=0 initial-baseline=0 initial-full=1 control-browser-only=1 control-created-at=1 control-annual-parent=1 control-hardcoded-annual=1
+## review.mjs runs (v3)
+[review reference] exit=0 ms=75473 [review] PASS C29 旧 v1 库就地迁移：数据一行不丢、新规则生效、连续第二次 db:migrate 幂等 (26764ms) :: migrated: 24 surveys / 96 obs preserved; new rules active; 2nd db:migrate idempotent (overall={"speciesCount":10,"possible":0,"probable":0,"confirmed":1,"compositeRecords":7}) | [review] PASS C30 390px 窄屏交互主流程与新物种下拉 (7235ms) :: surveyId=26 narrow=390 flow ok; no overflow on list/detail | [review] PASS C31 提交错误提示 + /annual 3
+[review alt] exit=0 ms=81135 [review] PASS C29 旧 v1 库就地迁移：数据一行不丢、新规则生效、连续第二次 db:migrate 幂等 (28797ms) :: migrated: 24 surveys / 96 obs preserved; new rules active; 2nd db:migrate idempotent (overall={"speciesCount":10,"possible":0,"probable":0,"confirmed":1,"compositeRecords":7}) | [review] PASS C30 390px 窄屏交互主流程与新物种下拉 (6053ms) :: surveyId=26 narrow=390 flow ok; no overflow on list/detail | [review] PASS C31 提交错误提示 + /annual 3
+## review exit codes: review-reference=0 review-alt=0
+## manifest
+[manifest] exit=1 ms=2964 PASS evidence-summaries: reference/alt 54/54; initial baseline 11/11; initial full fails 39; four controls caught | FAIL provenance-hashes: sha256 mismatch for README.md | PASS secret-pattern-scan: no platform key or Authorization Bearer pattern | manifest: checks=8 passed=7 failed=1
+## manifest exit=1
+# finished 2026-12-31T13:18:50.753Z

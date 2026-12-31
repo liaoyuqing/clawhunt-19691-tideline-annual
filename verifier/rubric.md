@@ -76,3 +76,23 @@ node verifier/manifest.mjs
 - 复核发现：原 54 用例存在 G1 迁移二次幂等、G2 raw.csv 升序、G3 清单列表降序、G4 年报顶层键精确集合、G5 非法 id/未知 URL 404、G6 390px 年报横向溢出未断言等覆盖缺口，已由 C03/C04/C18/C24/C29/C31 补齐并全部通过；G7（manifest 扫描跳过自身）记录为已知边界。旧 `evidence/*.json` 与 54 用例未改动，原始自测保留。
 - 复核主体为 AI 复核代理，**未取得人类签核**；报告 `humanSignOff=false`、`executedBy=ai-review-agent`，不含任何签名、姓名或个人信息。
 
+## 独立复核（盲测独立复核代理）
+
+- 复核主体：独立复核 AI 代理（`reviewer=independent-review-agent`、`humanSignOff=false`），**不是人类工程师，未取得人类签核**；不补造签名、姓名或个人信息。该节与上节 `verifier/review.mjs`（v2 自评复核，31 条款 C01–C31）是两套并行复核，互不改写。
+- 复核范围：29 条款 C01–C29，覆盖 7 维度——回归 4（C01 C02 C28 C29）、功能 12（C03–C11 C14 C15 C16 C17）、正确性 2（C12 C13）、性能 1（C18）、交互 5（C19–C23）、持久化 1（C24）、迁移 3（C25–C27）；被测为 7 个匿名工程 app-a…app-g。
+- 方法：独立复核代理在只含 ORDER/TASK/CHANGES/01-04 与 7 个匿名工程的干净房间里，从契约原文重新设计自包含黑盒复核器 `verifier/independent/indep-review.mjs`（不 import 被测代码、不 import 交付 verifier）；只读 HTTP/CSV/390px 页面与公开 `scripts/reset-db.mjs`、`scripts/migrate.mjs`，不读 SQLite；独立 raw.csv oracle 重算年报逐格对账；每 app 独立临时数据目录与端口，结束后清理进程树；预期值不取自参考解。
+- 逐 app 实际结果（同一 verifier 同一轮，见 `evidence/independent/`）：
+
+| 被测 | 推断角色 | 通过/总数 | 失败条款 | 退出码 | 耗时 |
+| --- | --- | --- | --- | --- | --- |
+| app-a | reference 候选 | 29/29 | — | 0 | 59.6s |
+| app-b | equivalent 候选 | 29/29 | — | 0 | 58.1s |
+| app-c | initial 候选 | 2/29 | 除 C27、C28 外全部 | 1 | 59.7s |
+| app-d | mutant 候选 | 24/29 | C03 C04 C05 C21 C26 | 1 | 71.1s |
+| app-e | mutant 候选 | 25/29 | C07 C08 C09 C21 | 1 | 76.7s |
+| app-f | mutant 候选 | 26/29 | C13 C18 C26 | 1 | 63.4s |
+| app-g | mutant 候选 | 26/29 | C13 C18 C26 | 1 | 58.5s |
+
+- 发现与对应契约：app-a 与 app-b 两种不同正确实现均 29/29，证明无过度绑定单一实现（AC4）；app-c 仅过 C27 迁移幂等与 C28 错误结构，证明残缺实现必败；app-d 写入/提交不做强度校验，失在 C03/C04/C05（CHANGES/01 强度取值、PATCH 合并、提交必填）+C21（UI 错误提示）+C26（迁移后新规则）；app-e 分类生效边界反了，失在 C07/C08/C09（CHANGES/02 按 surveyDate 校验、改期重验、历史保留）+C21；app-f 年报按观察行计数而非按物种取最高级，失在 C13/C18/C26（CHANGES/03/04 年报口径，独立 oracle 与规模/迁移对账）；app-g 年报读陈旧缓存，失在 C13/C18/C26。角色均为黑盒实测推断，不是身份对照表。
+- 性能实测：追加 300 张已提交清单后，通过实现年报 JSON/CSV 为 5–9ms、raw.csv 为 8–9ms，造数 8.8–11.3s，总耗时均 < 13.5s（预算 15000ms）。
+- 边界：黑盒验收不审源码/安全；不验证 ORDER AC5 来源授权文件（由本仓 PROVENANCE.csv 与 `verifier/manifest.mjs` 的 provenance-hashes/secret-pattern-scan 覆盖）；未做跨机基准校准；未覆盖并发写入、>300 追加清单、非 Edge 浏览器、真实网络部署。复现命令与入口见 `verifier/independent/README.md`，原始报告见 `verifier/independent/INDEPENDENT-REVIEW.md`。

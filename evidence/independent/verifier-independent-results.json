@@ -1,0 +1,301 @@
+{
+  "schema": "tideline-independent-review/1",
+  "generatedAt": "2026-12-31T12:59:39.442Z",
+  "reviewer": "independent-review-agent",
+  "humanSignOff": false,
+  "note": "Each app was executed by the same independent verifier on its own fresh temp data dir. Roles are empirically inferred from black-box behaviour, not read from any identity mapping.",
+  "apps": [
+    {
+      "app": "app-a",
+      "role": "reference候选",
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "durationMs": 59570,
+      "failedClauses": []
+    },
+    {
+      "app": "app-b",
+      "role": "equivalent候选",
+      "total": 29,
+      "passed": 29,
+      "failed": 0,
+      "skipped": 0,
+      "exitCode": 0,
+      "durationMs": 58059,
+      "failedClauses": []
+    },
+    {
+      "app": "app-c",
+      "role": "initial候选",
+      "total": 29,
+      "passed": 2,
+      "failed": 27,
+      "skipped": 0,
+      "exitCode": 1,
+      "durationMs": 59654,
+      "failedClauses": [
+        {
+          "id": "C01",
+          "title": "旧功能回归：stations/taxa/surveys 列表与详情、筛选、排序、404/校验错误",
+          "error": "taxon missing parentCode: TL-001"
+        },
+        {
+          "id": "C02",
+          "title": "旧流程回归：草稿新建/编辑/观察增删/提交/锁定（409 SURVEY_LOCKED）",
+          "error": "draft create status/effort=draft/undefined"
+        },
+        {
+          "id": "C03",
+          "title": "强度校验：protocol/duration/distance 取值与边界、错误结构 EFFORT_INVALID+fields",
+          "error": "protocol=x status=200 (want 422)"
+        },
+        {
+          "id": "C04",
+          "title": "强度 PATCH 合并校验与 traveling→stationary 须清空 distanceMeters",
+          "error": "traveling->stationary without clearing distance status=200 (want 422)"
+        },
+        {
+          "id": "C05",
+          "title": "提交强度必填规则与 legacy-incomplete/incomplete/valid 状态语义",
+          "error": "missing duration status=200 (want 422)"
+        },
+        {
+          "id": "C06",
+          "title": "分类档案 12 个（parentCode/effectiveFrom/retiredOn/isLeaf）与 /api/taxa?date 生效性",
+          "error": "12 taxa codes expected=[\"TL-001\",\"TL-002\",\"TL-003\",\"TL-004\",\"TL-005\",\"TL-006\",\"TL-007\",\"TL-008\",\"TL-009\",\"TL-042\",\"TL-042A\",\"TL-042B\"] actual=[\"TL-001\",\"TL-002\",\"TL-003\",\"TL-004\",\"TL-005\",\"TL-006\",\"TL-007\",\"TL-008\",\"TL-009\",\"TL-042\"]"
+        },
+        {
+          "id": "C07",
+          "title": "按 surveyDate 校验观察：TL-042A/B 未生效、TL-042 停用、UNKNOWN，fields=taxonCode",
+          "error": "TL-042A before effectiveFrom status=404 (want 422)"
+        },
+        {
+          "id": "C08",
+          "title": "草稿改期不自动改写；提交按新日期整体重验（fields=observations）",
+          "error": "submit after moving date past retiredOn status=200 (want 422)"
+        },
+        {
+          "id": "C09",
+          "title": "历史提交保留旧父码；种子跨期草稿 #28 直接提交失败、改期 11-01 后可提交",
+          "error": "seed 24 submitted/valid"
+        },
+        {
+          "id": "C10",
+          "title": "繁殖码校验 P1/P2/R1/R2/C1/C2、空值归一、BAD_BREEDING_CODE+fields",
+          "error": "breeding=\"C3\" status=201 (want 422)"
+        },
+        {
+          "id": "C11",
+          "title": "breedingCode 原码与 breedingLevel 映射随观察/详情返回",
+          "error": "P1 add response level=undefined"
+        },
+        {
+          "id": "C12",
+          "title": "年报 JSON 精确结构（键集/类型/6 站升序/overall+stations 互斥计数）",
+          "error": "annual status 404"
+        },
+        {
+          "id": "C13",
+          "title": "年报独立 oracle：由 raw.csv 与基线种子重算逐格对账",
+          "error": "raw.csv header expected=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"] actual=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]"
+        },
+        {
+          "id": "C14",
+          "title": "年报年份校验 2000–2100 整数（缺失/越界/非整数→400 BAD_YEAR+fields=year）；空年全 0",
+          "error": "annual year=1999 status=404 (want 400)"
+        },
+        {
+          "id": "C15",
+          "title": "annual.csv 表头/行序/内容与 JSON 同口径、Content-Type 与 Content-Disposition",
+          "error": "annual.csv status"
+        },
+        {
+          "id": "C16",
+          "title": "raw.csv 14 列列序、全量（含草稿）、排序与 RFC4180 转义、旧列值不变",
+          "error": "raw.csv header expected=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"] actual=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]"
+        },
+        {
+          "id": "C17",
+          "title": "确定性：annual JSON / annual.csv / raw.csv 连续两次逐字节一致",
+          "error": "/api/annual?year=2026 status"
+        },
+        {
+          "id": "C18",
+          "title": "性能：规模数据（追加大量已提交清单）下年报 JSON/CSV 与 raw.csv 正确且 < 预算",
+          "error": "raw.csv header expected=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\",\"protocol\",\"duration_minutes\",\"distance_meters\",\"breeding_code\"] actual=[\"survey_id\",\"station_code\",\"survey_date\",\"status\",\"observer\",\"taxon_code\",\"taxon_name\",\"individuals\",\"observation_note\",\"survey_note\"]"
+        },
+        {
+          "id": "C19",
+          "title": "UI 交互：/surveys 旧筛选表单、行 data-* 与导航保留、/taxa 子种链接",
+          "error": "/surveys no link to /annual"
+        },
+        {
+          "id": "C20",
+          "title": "UI 交互：/surveys/new 与 /surveys/:id 表单元素、protocol 切换隐藏路程、改期刷新物种下拉",
+          "error": "prepare draft obs"
+        },
+        {
+          "id": "C21",
+          "title": "UI 提交失败在 [data-testid=form-error] 显示错误码且清单保持草稿；成功路径可新增观察并提交",
+          "error": "seed 4: EFFORT_INVALID not shown in form-error; got null"
+        },
+        {
+          "id": "C22",
+          "title": "UI /annual 年份查询、overall/stations/下载链接；/taxa/TL-042 未细分说明与子种链接",
+          "error": "/annual missing #annual-year"
+        },
+        {
+          "id": "C23",
+          "title": "390px 窄屏主流程可操作且无横向溢出（宽表格在自身容器内滚动）",
+          "error": "page.fill: Timeout 8000ms exceeded.\nCall log:\n\u001b[2m  - waiting for locator('#annual-year')\u001b[22m\n"
+        },
+        {
+          "id": "C24",
+          "title": "持久化：重启服务后清单/观察/年报 JSON、CSV 完全一致",
+          "error": "annual after restart"
+        },
+        {
+          "id": "C25",
+          "title": "旧 v1 库就地 db:migrate 升级：24 清单/96 观察/10 分类/6 站点不丢，历史值保留",
+          "error": "taxa after migrate=10 [\"TL-001\",\"TL-002\",\"TL-003\",\"TL-004\",\"TL-005\",\"TL-006\",\"TL-007\",\"TL-008\",\"TL-009\",\"TL-042\"]"
+        },
+        {
+          "id": "C26",
+          "title": "迁移后旧库新规则可用：强度状态、年报可算、raw.csv 含旧 10 列+新 4 列",
+          "error": "migrated survey 1 effortStatus=undefined want valid"
+        },
+        {
+          "id": "C29",
+          "title": "db:reset 幂等：两次重置的清单/观察数一致（30/114）",
+          "error": "db:reset counts expected={\"surveys\":30,\"obs\":114} actual={\"surveys\":24,\"obs\":96}"
+        }
+      ]
+    },
+    {
+      "app": "app-d",
+      "role": "mutant候选",
+      "total": 29,
+      "passed": 24,
+      "failed": 5,
+      "skipped": 0,
+      "exitCode": 1,
+      "durationMs": 71080,
+      "failedClauses": [
+        {
+          "id": "C03",
+          "title": "强度校验：protocol/duration/distance 取值与边界、错误结构 EFFORT_INVALID+fields",
+          "error": "protocol=x status=200 (want 422)"
+        },
+        {
+          "id": "C04",
+          "title": "强度 PATCH 合并校验与 traveling→stationary 须清空 distanceMeters",
+          "error": "traveling->stationary without clearing distance status=200 (want 422)"
+        },
+        {
+          "id": "C05",
+          "title": "提交强度必填规则与 legacy-incomplete/incomplete/valid 状态语义",
+          "error": "missing duration status=200 (want 422)"
+        },
+        {
+          "id": "C21",
+          "title": "UI 提交失败在 [data-testid=form-error] 显示错误码且清单保持草稿；成功路径可新增观察并提交",
+          "error": "seed 4: EFFORT_INVALID not shown in form-error; got null"
+        },
+        {
+          "id": "C26",
+          "title": "迁移后旧库新规则可用：强度状态、年报可算、raw.csv 含旧 10 列+新 4 列",
+          "error": "migrated draft 4 submit with legacy effort status=200 (want 422)"
+        }
+      ]
+    },
+    {
+      "app": "app-e",
+      "role": "mutant候选",
+      "total": 29,
+      "passed": 25,
+      "failed": 4,
+      "skipped": 0,
+      "exitCode": 1,
+      "durationMs": 76675,
+      "failedClauses": [
+        {
+          "id": "C07",
+          "title": "按 surveyDate 校验观察：TL-042A/B 未生效、TL-042 停用、UNKNOWN，fields=taxonCode",
+          "error": "pre TL-042 should add"
+        },
+        {
+          "id": "C08",
+          "title": "草稿改期不自动改写；提交按新日期整体重验（fields=observations）",
+          "error": "add TL-042 pre"
+        },
+        {
+          "id": "C09",
+          "title": "历史提交保留旧父码；种子跨期草稿 #28 直接提交失败、改期 11-01 后可提交",
+          "error": "seed 28 submit after date=2026-11-01"
+        },
+        {
+          "id": "C21",
+          "title": "UI 提交失败在 [data-testid=form-error] 显示错误码且清单保持草稿；成功路径可新增观察并提交",
+          "error": "failed submit after moving before effectiveFrom should show TAXON_NOT_EFFECTIVE; got null"
+        }
+      ]
+    },
+    {
+      "app": "app-f",
+      "role": "mutant候选",
+      "total": 29,
+      "passed": 26,
+      "failed": 3,
+      "skipped": 0,
+      "exitCode": 1,
+      "durationMs": 63441,
+      "failedClauses": [
+        {
+          "id": "C13",
+          "title": "年报独立 oracle：由 raw.csv 与基线种子重算逐格对账",
+          "error": "annual 2025 overall expected={\"speciesCount\":8,\"possible\":0,\"probable\":0,\"confirmed\":0,\"compositeRecords\":2} actual={\"speciesCount\":9,\"possible\":0,\"probable\":0,\"confirmed\":0,\"compositeRecords\":2}"
+        },
+        {
+          "id": "C18",
+          "title": "性能：规模数据（追加大量已提交清单）下年报 JSON/CSV 与 raw.csv 正确且 < 预算",
+          "error": "annual at scale overall oracle expected={\"speciesCount\":11,\"possible\":0,\"probable\":0,\"confirmed\":11,\"compositeRecords\":13} actual={\"speciesCount\":12,\"possible\":108,\"probable\":107,\"confirmed\":100,\"compositeRecords\":13}"
+        },
+        {
+          "id": "C26",
+          "title": "迁移后旧库新规则可用：强度状态、年报可算、raw.csv 含旧 10 列+新 4 列",
+          "error": "migrated v1 annual overall vs oracle expected={\"speciesCount\":9,\"possible\":0,\"probable\":0,\"confirmed\":0,\"compositeRecords\":7} actual={\"speciesCount\":10,\"possible\":0,\"probable\":0,\"confirmed\":0,\"compositeRecords\":7}"
+        }
+      ]
+    },
+    {
+      "app": "app-g",
+      "role": "mutant候选",
+      "total": 29,
+      "passed": 26,
+      "failed": 3,
+      "skipped": 0,
+      "exitCode": 1,
+      "durationMs": 58543,
+      "failedClauses": [
+        {
+          "id": "C13",
+          "title": "年报独立 oracle：由 raw.csv 与基线种子重算逐格对账",
+          "error": "annual 2026 overall expected={\"speciesCount\":11,\"possible\":3,\"probable\":2,\"confirmed\":3,\"compositeRecords\":13} actual={\"speciesCount\":11,\"possible\":3,\"probable\":2,\"confirmed\":3,\"compositeRecords\":12}"
+        },
+        {
+          "id": "C18",
+          "title": "性能：规模数据（追加大量已提交清单）下年报 JSON/CSV 与 raw.csv 正确且 < 预算",
+          "error": "annual at scale overall oracle expected={\"speciesCount\":11,\"possible\":0,\"probable\":0,\"confirmed\":11,\"compositeRecords\":13} actual={\"speciesCount\":11,\"possible\":3,\"probable\":2,\"confirmed\":3,\"compositeRecords\":12}"
+        },
+        {
+          "id": "C26",
+          "title": "迁移后旧库新规则可用：强度状态、年报可算、raw.csv 含旧 10 列+新 4 列",
+          "error": "migrated v1 annual overall vs oracle expected={\"speciesCount\":9,\"possible\":0,\"probable\":0,\"confirmed\":0,\"compositeRecords\":7} actual={\"speciesCount\":11,\"possible\":3,\"probable\":2,\"confirmed\":3,\"compositeRecords\":12}"
+        }
+      ]
+    }
+  ]
+}

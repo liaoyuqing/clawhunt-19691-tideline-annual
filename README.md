@@ -97,3 +97,7 @@ node verifier/review.mjs --app-dir reference --only C19,C24,C29
 - 规模套件用 80 张清单 × 4 条观察检验年报结果与宽松时延上界（15000ms），不提供毫秒级硬门槛，也没有对内部 SQL 次数做插桩；这是对提案中「查询次数」表述的简化，详见 `verifier/rubric.md`。
 - UI 套件依赖本机 Chromium 内核浏览器；无浏览器时可 `--skip-ui`，其余套件仍完整运行，但报告中会明确显示未运行 UI 套件。
 - 独立人工复核签名不包含在仓库中；`evidence/*.json` 为机器实测报告，不能替代人工签核。
+
+## 独立复核（v3）
+
+盲测独立复核代理在干净房间重设计 29 条款复核器 `verifier/independent/indep-review.mjs`：app-a/b 29/29、app-c 2/29、app-d 24/29、app-e 25/29、app-f/g 26/29，见 `evidence/independent/`；未取得人类签核。

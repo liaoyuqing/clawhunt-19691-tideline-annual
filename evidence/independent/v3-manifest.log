@@ -1,0 +1,9 @@
+PASS required-files: 34 required files present
+PASS apps-and-lockfiles: 7 apps with package.json + lockfile + scripts
+PASS seed-counts: stations=6, base=10 taxa/24 surveys/96 observations, extra=2 taxa/6 surveys/18 observations
+PASS four-change-letters: four dated letters present with contract markers
+PASS verifier-inventory: 12 suites, 54 unique tests, expected/kind present
+PASS evidence-summaries: reference/alt 54/54; initial baseline 11/11; initial full fails 39; four controls caught
+PASS provenance-hashes: 409 files hashed and verified
+PASS secret-pattern-scan: no platform key or Authorization Bearer pattern
+manifest: checks=8 passed=8 failed=0
