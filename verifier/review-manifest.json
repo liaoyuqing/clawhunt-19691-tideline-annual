@@ -1,0 +1,215 @@
+{
+  "schema": "tideline-review-manifest/1",
+  "version": "v2",
+  "generatedAt": "2026-12-31T11:04:17.608Z",
+  "reviewType": "independent-contract-review",
+  "executedBy": "ai-review-agent",
+  "humanSignOff": false,
+  "humanSignOffNote": "未取得人类签核；本清单不包含任何签名、姓名或个人信息，复核结论来自按 TASK.md/CHANGES 契约独立执行的可运行复核。",
+  "scope": {
+    "officialSuites": 12,
+    "officialTests": 54,
+    "independentClauses": 31,
+    "apps": [
+      "reference",
+      "variants/alt",
+      "initial",
+      "controls/control-browser-only",
+      "controls/control-created-at",
+      "controls/control-annual-parent",
+      "controls/control-hardcoded-annual"
+    ]
+  },
+  "method": [
+    "预期值逐条引自 TASK.md 具体行与 CHANGES/01-04，不从参考解输出反推",
+    "只通过 HTTP / CSV / Playwright 390px 真实页面观察；除迁移条款调用公开 db:* 命令外不读取 SQLite 文件",
+    "review.mjs 自带 RFC 4180 CSV 解析、HTTP 客户端、服务生命周期与 raw.csv 重算 oracle，不导入 verifier/lib 或 verifier/suites",
+    "每次运行使用独立临时 TL_DATA_DIR，动态数据以当时刻 raw.csv 为 oracle 对账"
+  ],
+  "reproducibility": {
+    "commands": [
+      "node verifier/review.mjs --app-dir reference --out evidence/v2-review-reference.json",
+      "node verifier/review.mjs --app-dir variants/alt --out evidence/v2-review-alt.json",
+      "node verifier/run.mjs --app-dir reference --out evidence/v2-package-reference.json"
+    ],
+    "reportSchema": "tideline-independent-review/1"
+  },
+  "results": {
+    "reference": {
+      "clauses": 31,
+      "passed": 31,
+      "failed": 0,
+      "exitCode": 0,
+      "evidence": "evidence/v2-review-reference.json"
+    },
+    "alt": {
+      "clauses": 31,
+      "passed": 31,
+      "failed": 0,
+      "exitCode": 0,
+      "evidence": "evidence/v2-review-alt.json"
+    },
+    "officialSuites": {
+      "reference": "54/54",
+      "alt": "54/54",
+      "initialBaseline": "11/11",
+      "initialFull": "15/54 (39 failed, expected)",
+      "controls": {
+        "control-browser-only": "49/54",
+        "control-created-at": "48/54",
+        "control-annual-parent": "45/54",
+        "control-hardcoded-annual": "47/54"
+      }
+    }
+  },
+  "areas": [
+    {
+      "area": "baseline",
+      "clauses": [
+        "C01",
+        "C02",
+        "C03",
+        "C04"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "effort",
+      "clauses": [
+        "C05",
+        "C06",
+        "C07",
+        "C08",
+        "C09",
+        "C10",
+        "C11"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "taxon",
+      "clauses": [
+        "C12",
+        "C13",
+        "C14",
+        "C15"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "breeding",
+      "clauses": [
+        "C16"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "annual",
+      "clauses": [
+        "C17",
+        "C18",
+        "C19",
+        "C20",
+        "C21",
+        "C22"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "raw",
+      "clauses": [
+        "C23",
+        "C24",
+        "C25",
+        "C26"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "performance",
+      "clauses": [
+        "C27"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "persistence",
+      "clauses": [
+        "C28"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "migration",
+      "clauses": [
+        "C29"
+      ],
+      "result": "pass"
+    },
+    {
+      "area": "ui",
+      "clauses": [
+        "C30",
+        "C31"
+      ],
+      "result": "pass"
+    }
+  ],
+  "findings": [
+    {
+      "id": "G1",
+      "gap": "official migration suite lacks second db:migrate idempotency assertion",
+      "disposition": "added C29 (two consecutive db:migrate; counts and annual unchanged); PASS"
+    },
+    {
+      "id": "G2",
+      "gap": "official csv suite lacks raw.csv ascending date/survey/observation order assertion",
+      "disposition": "added C24; PASS"
+    },
+    {
+      "id": "G3",
+      "gap": "official baseline suite lacks /api/surveys surveyDate DESC,id DESC order assertion",
+      "disposition": "added C03; PASS"
+    },
+    {
+      "id": "G4",
+      "gap": "official annual json-shape check does not assert exact top-level key set",
+      "disposition": "added C18 exact key sets; PASS"
+    },
+    {
+      "id": "G5",
+      "gap": "invalid id / unknown URL 404 not covered beyond unknown taxon detail",
+      "disposition": "added C04; PASS"
+    },
+    {
+      "id": "G6",
+      "gap": "official ui suite does not assert /annual has no horizontal overflow at 390px",
+      "disposition": "added C31 overflow=0px; PASS"
+    },
+    {
+      "id": "G7",
+      "gap": "manifest secret-pattern-scan skips manifest.mjs itself",
+      "disposition": "recorded as known boundary; file only contains pattern definitions, no real credentials"
+    }
+  ],
+  "preservedOriginalEvidence": [
+    "evidence/reference.json",
+    "evidence/alt.json",
+    "evidence/initial-baseline.json",
+    "evidence/initial-full.json",
+    "evidence/control-browser-only.json",
+    "evidence/control-created-at.json",
+    "evidence/control-annual-parent.json",
+    "evidence/control-hardcoded-annual.json",
+    "evidence/clean-reference.json",
+    "evidence/clean-run.log"
+  ],
+  "revisedFiles": [
+    "verifier/review.mjs",
+    "verifier/REVIEW.md",
+    "verifier/review-manifest.json",
+    "verifier/rubric.md",
+    "README.md",
+    "evidence/v2-*"
+  ]
+}

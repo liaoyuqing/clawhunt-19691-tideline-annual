@@ -68,6 +68,18 @@ node verifier/run.mjs --app-dir reference --out evidence/reference.json
 
 干净副本复验记录见 `evidence/clean-run.log` 与 `evidence/clean-reference.json`。
 
+## 独立设计复核（v2 返修）
+
+按 `TASK.md` 与 `CHANGES/01-04` 的契约条文，另设一份不依赖参考解实现的独立复核入口 `verifier/review.mjs`（报告 schema `tideline-independent-review/1`，共 31 条条款 C01–C31）。它自带 CSV 解析、HTTP 客户端、服务生命周期与从 `raw.csv` 重算年报的 oracle，只经接口、CSV 与 390px 真实页面观察被测应用；迁移条款仅调用公开的 `db:reset` / `db:migrate` 命令。复核说明见 `verifier/REVIEW.md`，机器可读清单见 `verifier/review-manifest.json`，验收口径增补见 `verifier/rubric.md` 的「独立设计复核（v2 返修）」章节。
+
+```text
+node verifier/review.mjs --app-dir reference --out evidence/v2-review-reference.json
+node verifier/review.mjs --app-dir variants/alt --out evidence/v2-review-alt.json
+node verifier/review.mjs --app-dir reference --only C19,C24,C29
+```
+
+本轮在 `package` 与干净副本 `clean` 上重新实跑：官方 12 套件 54 用例结果与上表一致（`evidence/v2-package-*.json`、`evidence/v2-clean-*.json`）；独立复核 `reference` 31/31、`variants/alt` 31/31，退出码均为 0（`evidence/v2-review-reference.json`、`evidence/v2-review-alt.json`）。复核发现并补齐了原 54 用例的 6 处覆盖缺口（迁移二次幂等、`raw.csv` 升序、清单列表降序、年报顶层键精确集合、非法 id/未知 URL 404、390px 年报横向溢出），详见 `verifier/REVIEW.md` 第 4 节。复核主体为 AI 复核代理（`executedBy=ai-review-agent`、`humanSignOff=false`），未取得人类签核，不含任何签名或个人信息；旧 `evidence/*.json` 与既有 54 用例均保持原样，原始自测保留。
+
 ## 题包结构说明
 
 - `initial/`：6 站点、10 分类、24 清单、96 观察（4 草稿 / 20 已提交；其中 5 张已提交强度不合规）。`db:reset` 只建基础 schema 与基础种子。

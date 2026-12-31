@@ -65,3 +65,14 @@ node verifier/manifest.mjs
 - **性能口径**：规模套件验证 80 清单/320 观察下结果与 CSV 正确性，并要求单次 annual 请求小于 15000ms 的宽松上限；不设毫秒级硬门槛、不做 SQL 次数插桩。提案中提到的「查询次数」在本实现中以「规模数据结果正确性 + 宽松时延上界」代替，属于已知简化。
 - **UI 环境**：使用 `playwright-core` 启动本机 Edge/Chrome；无浏览器时整套 UI 失败并在报告中给出安装提示，可用 `--skip-ui` 明确跳过（报告中不会出现这两个用例，覆盖范围相应缩小）。截图仅在传入 `--shots-dir` 时写入。
 - **人工签核**：自动报告不等于独立工程师签名；交付复核时如需人工签核，应另行记录。
+
+## 独立设计复核（v2 返修）
+
+- 复核入口：`verifier/review.mjs`（报告 schema `tideline-independent-review/1`）；说明见 `verifier/REVIEW.md`，机器可读清单见 `verifier/review-manifest.json`。
+- 复核范围：既有 12 套件 54 用例 + 独立合同条款 C01–C31（按 `TASK.md` 第 58–61、66–70、74–79、83–85、89–106、110–118 行与 `CHANGES/01-04` 推导）。
+- 复核方法：只经 HTTP/CSV/390px 真实页面驱动；`review.mjs` 自带 RFC 4180 CSV 解析、HTTP 客户端、服务生命周期与从 `raw.csv` 重算年报的 `oracleYear()`，不导入 `verifier/lib` 或参考解代码；迁移条款调用公开 `db:reset`/`db:migrate`，不读取 SQLite 表。
+- 预期结果来源：逐条引用契约条文（报告中的 `source` 字段），不使用参考解输出作为预期；种子精确值仅作第二重校验。
+- 实际结果：`reference` 31/31、`variants/alt` 31/31（退出码 0），见 `evidence/v2-review-reference.json`、`evidence/v2-review-alt.json`；官方 54 用例在 package 与 clean 副本上均复跑（`evidence/v2-package-*.json`、`evidence/v2-clean-*.json`）。
+- 复核发现：原 54 用例存在 G1 迁移二次幂等、G2 raw.csv 升序、G3 清单列表降序、G4 年报顶层键精确集合、G5 非法 id/未知 URL 404、G6 390px 年报横向溢出未断言等覆盖缺口，已由 C03/C04/C18/C24/C29/C31 补齐并全部通过；G7（manifest 扫描跳过自身）记录为已知边界。旧 `evidence/*.json` 与 54 用例未改动，原始自测保留。
+- 复核主体为 AI 复核代理，**未取得人类签核**；报告 `humanSignOff=false`、`executedBy=ai-review-agent`，不含任何签名、姓名或个人信息。
+

@@ -1,0 +1,456 @@
+{
+  "schema": "tideline-independent-review/1",
+  "app": "reference",
+  "reviewType": "independent-contract-review",
+  "executedBy": "ai-review-agent",
+  "humanSignOff": false,
+  "humanSignOffNote": "本次复核由 AI 复核代理按 TASK.md/CHANGES 契约独立执行，未取得人类签核，未补造任何签名。",
+  "startedAt": "2026-12-31T11:01:56.499Z",
+  "finishedAt": "2026-12-31T11:02:41.899Z",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32 x64",
+    "appDir": "reference",
+    "only": null
+  },
+  "summary": {
+    "exitCode": 0,
+    "total": 31,
+    "passed": 31,
+    "failed": 0,
+    "skipped": 0
+  },
+  "areas": [
+    {
+      "area": "baseline",
+      "total": 3,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "contract",
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "effort",
+      "total": 7,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "taxon",
+      "total": 4,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "breeding",
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "annual",
+      "total": 6,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "raw",
+      "total": 4,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "performance",
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "persistence",
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "migration",
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    },
+    {
+      "area": "ui",
+      "total": 2,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "pass": null
+    }
+  ],
+  "clauses": [
+    {
+      "id": "C01",
+      "area": "baseline",
+      "title": "健康检查与旧页面可访问",
+      "source": "TASK.md 接口契约·通用 / 页面契约",
+      "expected": "GET /api/health 200 ok=true；/surveys、/surveys/new、/taxa、/taxa/TL-001、/taxa/TL-042 均 200；/ 200 或跳转 /surveys",
+      "status": "pass",
+      "durationMs": 783,
+      "actual": "health ok; legacy pages 200; root -> /surveys",
+      "error": null
+    },
+    {
+      "id": "C02",
+      "area": "baseline",
+      "title": "草稿 CRUD、观察增删与提交锁定",
+      "source": "TASK.md 接口契约·通用",
+      "expected": "建草稿 201→改日期/备注 200→加 2 观察→删 1 观察→提交 200→再 PATCH/加观察/删观察/提交均 409 SURVEY_LOCKED",
+      "status": "pass",
+      "durationMs": 327,
+      "actual": "id=31, lock 409 x4 ok",
+      "error": null
+    },
+    {
+      "id": "C03",
+      "area": "baseline",
+      "title": "清单列表按 surveyDate DESC, id DESC 排序并可筛选",
+      "source": "TASK.md 第61行；CHANGES/04",
+      "expected": "GET /api/surveys 返回顺序满足 (surveyDate DESC, id DESC)；station/status/from/to 过滤有效；非法 status 返回 422 VALIDATION_ERROR fields=[status]",
+      "status": "pass",
+      "durationMs": 36,
+      "actual": "rows=31 ordered desc; filter + 422 ok",
+      "error": null
+    },
+    {
+      "id": "C04",
+      "area": "contract",
+      "title": "错误统一结构、资源不存在与非法 id 返回 404",
+      "source": "TASK.md 第58-59行",
+      "expected": "错误体 {error:{code,message,fields[]}}；GET /api/surveys/999999 → 404 NOT_FOUND；GET /api/surveys/abc → 404；GET /no-such-page → 404",
+      "status": "pass",
+      "durationMs": 53,
+      "actual": "404 NOT_FOUND / 404 abc / 404 unknown url & page",
+      "error": null
+    },
+    {
+      "id": "C05",
+      "area": "effort",
+      "title": "草稿可缺强度，提交时 422 EFFORT_INVALID 且保持草稿",
+      "source": "CHANGES/01；TASK.md 第67-69行",
+      "expected": "POST 仅给 stationCode+surveyDate → 201，effortStatus=incomplete；提交 → 422 EFFORT_INVALID fields 含 protocol 与 durationMinutes；详情仍 draft",
+      "status": "pass",
+      "durationMs": 61,
+      "actual": "id=32, 422 EFFORT_INVALID fields protocol+durationMinutes",
+      "error": null
+    },
+    {
+      "id": "C06",
+      "area": "effort",
+      "title": "草稿对非法强度值逐项 422 EFFORT_INVALID",
+      "source": "TASK.md 第66-67行",
+      "expected": "10 组非法载荷各自 422 EFFORT_INVALID 且 fields 含对应字段：protocol=casual；duration=0/1441/1.5/\"60\"；stationary+路程；traveling 路程=0/100001/1.5；protocol=null 且带路程；protocol=7",
+      "status": "pass",
+      "durationMs": 99,
+      "actual": "11 invalid payloads rejected with EFFORT_INVALID + field",
+      "error": null
+    },
+    {
+      "id": "C07",
+      "area": "effort",
+      "title": "边界强度可保存（草稿）",
+      "source": "TASK.md 第66-67行",
+      "expected": "stationary 1/1440 → valid；traveling 1/1 与 1440/100000 → valid；traveling 缺路程 → incomplete；stored protocol/duration/distance match",
+      "status": "pass",
+      "durationMs": 136,
+      "actual": "stationary 1/1440, traveling 1/1 1440/100000 valid; traveling w/o distance incomplete",
+      "error": null
+    },
+    {
+      "id": "C08",
+      "area": "effort",
+      "title": "PATCH 合并后再整体校验",
+      "source": "TASK.md 第68行",
+      "expected": "stationary+路程 422；duration 0/1441 422；改 traveling 缺路程 200 且 incomplete；路程 0/100001 → 422；补合法路程 200 valid；改回 stationary 未清路程 422；同时清空 200；duration 100 持久化",
+      "status": "pass",
+      "durationMs": 147,
+      "actual": "id=38, merge validation ok",
+      "error": null
+    },
+    {
+      "id": "C09",
+      "area": "effort",
+      "title": "提交完整性：缺 protocol / duration / traveling 路程分别被拒并指出字段",
+      "source": "TASK.md 第69行",
+      "expected": "分别 422 EFFORT_INVALID fields 精确含缺失字段；补全后 200 且 submittedAt/effortStatus=valid",
+      "status": "pass",
+      "durationMs": 264,
+      "actual": "traveling/duration/protocol+time each rejected with exact fields; completed submit valid",
+      "error": null
+    },
+    {
+      "id": "C10",
+      "area": "effort",
+      "title": "旧提交不合规保留原值并标记 legacy-incomplete",
+      "source": "TASK.md 第70行；CHANGES/01",
+      "expected": "种子 #5 stationary 120/3100、#7 无强度、#8 traveling 2000/0 均 legacy-incomplete 且原值不变；#24 effortStatus=valid",
+      "status": "pass",
+      "durationMs": 37,
+      "actual": "#5 #7 #8 flagged legacy-incomplete with raw values; #24 valid",
+      "error": null
+    },
+    {
+      "id": "C11",
+      "area": "effort",
+      "title": "基础字段校验与错误结构",
+      "source": "TASK.md 第58、60行",
+      "expected": "坏日期/未知站点/超长备注/非法个体数均 422 VALIDATION_ERROR 且 fields 指明字段",
+      "status": "pass",
+      "durationMs": 101,
+      "actual": "6 validation cases -> 422 VALIDATION_ERROR with fields",
+      "error": null
+    },
+    {
+      "id": "C12",
+      "area": "taxon",
+      "title": "按日期返回有效物种集合与分类档案字段",
+      "source": "TASK.md 第74-76行",
+      "expected": "2026-10-31 有效 = TL-001..009 + TL-042 共 10 个；2026-11-01 有效 = TL-001..009 + TL-042A/B 共 11 个；无 date 时 12 个档案且带 parentCode/effectiveFrom/retiredOn/isLeaf；非法日期 422",
+      "status": "pass",
+      "durationMs": 43,
+      "actual": "10 / 11 / 12 taxa; metadata + 422 ok",
+      "error": null
+    },
+    {
+      "id": "C13",
+      "area": "taxon",
+      "title": "生效日前拒子码、生效日起拒父码",
+      "source": "TASK.md 第75-77行",
+      "expected": "2026-10-31 加 TL-042A/B → 422 TAXON_NOT_EFFECTIVE fields taxonCode；TL-999 → TAXON_UNKNOWN；2026-11-01 加 TL-042 → TAXON_RETIRED fields taxonCode；对应合法码可加",
+      "status": "pass",
+      "durationMs": 154,
+      "actual": "pre=#43, post=#44; children parent + unknown lifecycle codes ok",
+      "error": null
+    },
+    {
+      "id": "C14",
+      "area": "taxon",
+      "title": "边界提交与改期后整体重验（不改写观察）",
+      "source": "TASK.md 第78行；CHANGES/02",
+      "expected": "2026-10-31 父码可提交；改期到 2026-11-05 不改写观察，提交 422 TAXON_RETIRED fields observations 保持草稿；改回可提交；子码改到生效日前 422 TAXON_NOT_EFFECTIVE",
+      "status": "pass",
+      "durationMs": 319,
+      "actual": "boundary submit + reschedule revalidation ok",
+      "error": null
+    },
+    {
+      "id": "C15",
+      "area": "taxon",
+      "title": "种子跨期草稿 #28 与历史提交 #24",
+      "source": "TASK.md 第79、123行",
+      "expected": "#28 2026-10-30 草稿含 TL-042A：提交 422 TAXON_NOT_EFFECTIVE 保持草稿，改期 2026-11-01 后可提交；#24 已提交观察仍 TL-042；/api/taxa/TL-042 isLeaf=false 且 children=TL-042A/B",
+      "status": "pass",
+      "durationMs": 82,
+      "actual": "#28 422 -> rescheduled -> 200; #24 history preserved; children linked",
+      "error": null
+    },
+    {
+      "id": "C16",
+      "area": "breeding",
+      "title": "繁殖码映射与非法码",
+      "source": "TASK.md 第83-84行",
+      "expected": "P1/P2→possible、R1/R2→probable、C1/C2→confirmed；null/空串/省略→null；C3/p1/X1/123/R1B → 422 BAD_BREEDING_CODE fields breedingCode；详情返回 breedingCode+breedingLevel",
+      "status": "pass",
+      "durationMs": 235,
+      "actual": "6 codes + null/empty + 5 invalid rejected; detail fields ok",
+      "error": null
+    },
+    {
+      "id": "C17",
+      "area": "annual",
+      "title": "空年份返回 200 且全体/6 站点全零、6 站点升序",
+      "source": "TASK.md 第91、95-99行",
+      "expected": "GET /api/annual?year=2030 → 200；overall 与 6 station 计数均 0；stations 按 S01..S06 升序；对象含约定键",
+      "status": "pass",
+      "durationMs": 11,
+      "actual": "2030 zeros x7 scopes, 6 stations sorted",
+      "error": null
+    },
+    {
+      "id": "C18",
+      "area": "annual",
+      "title": "年报 JSON 结构精确（顶层键=year,overall,stations）",
+      "source": "TASK.md 第92-101行；CHANGES/04",
+      "expected": "顶层键集合恰为 year/overall/stations；overall 键集合恰为 5 个计数且均为非负整数；每个站点键集合恰为 stationCode/stationName+5 计数；站点名与 /api/stations 一致",
+      "status": "pass",
+      "durationMs": 37,
+      "actual": "top-level/overall/station key sets exact; 6 stations match /api/stations",
+      "error": null
+    },
+    {
+      "id": "C19",
+      "area": "annual",
+      "title": "动态年报 JSON 等于 raw.csv 独立重算（2026/2027）",
+      "source": "TASK.md 第89-91行；rubric 独立 oracle 口径",
+      "expected": "/api/annual 2026、2027 与从 raw.csv + taxa + stations 重算的结果逐对象相等（submitted、强度有效、日期在年、父码仅计 composite、叶种去重取最高繁殖级、全体跨站去重）",
+      "status": "pass",
+      "durationMs": 68,
+      "actual": "2026 & 2027 match raw.csv-based oracle",
+      "error": null
+    },
+    {
+      "id": "C20",
+      "area": "annual",
+      "title": "年报年份参数 8 种非法输入 → 400 BAD_YEAR fields year",
+      "source": "TASK.md 第89、104行",
+      "expected": "缺失/?year=/1999/2101/2026.5/abc/026/20260 均 400 BAD_YEAR fields 含 year；annual.csv 同样校验；边界 2000、2100 返回 200",
+      "status": "pass",
+      "durationMs": 91,
+      "actual": "8 malformed JSON queries + CSV 400 BAD_YEAR; 2000/2100 accepted",
+      "error": null
+    },
+    {
+      "id": "C21",
+      "area": "annual",
+      "title": "年度 CSV 契约：表头、7 行、逐格、双站序、响应头",
+      "source": "TASK.md 第104行；CHANGES/04",
+      "expected": "annual.csv 2026/2027 均 200；text/csv 且含 charset=utf-8；Content-Disposition 含 annual-<year>.csv；表头恰为 9 列；overall 行站点两列为空；6 站点行升序且逐格与 JSON/oracle 一致",
+      "status": "pass",
+      "durationMs": 35,
+      "actual": "annual.csv 2026/2027 headers, 7 rows, cells, charset, filename all match",
+      "error": null
+    },
+    {
+      "id": "C22",
+      "area": "annual",
+      "title": "年报重算确定性",
+      "source": "TASK.md 第106行",
+      "expected": "连续两次 /api/annual 与 annual.csv 文本完全一致",
+      "status": "pass",
+      "durationMs": 28,
+      "actual": "two consecutive JSON/CSV calls byte-identical",
+      "error": null
+    },
+    {
+      "id": "C23",
+      "area": "raw",
+      "title": "raw.csv 表头固定为旧 10 列 + 追加 4 列",
+      "source": "TASK.md 第105行",
+      "expected": "表头精确等于 [survey_id..survey_note] + [protocol,duration_minutes,distance_meters,breeding_code]；Content-Type 含 text/csv；Content-Disposition 含 raw.csv",
+      "status": "pass",
+      "durationMs": 11,
+      "actual": "14 columns exact; content-type + disposition ok",
+      "error": null
+    },
+    {
+      "id": "C24",
+      "area": "raw",
+      "title": "raw.csv 全部观察一行（含草稿），按巡护日期、清单 id、观察 id 升序",
+      "source": "TASK.md 第105行",
+      "expected": "raw 数据行数等于 /api/surveys 的 observationCount 之和；每行按 survey_date ASC、survey_id ASC、observation_id ASC 排序；草稿 #4/#10/#14/#19 均在",
+      "status": "pass",
+      "durationMs": 49,
+      "actual": "rows=133 equal sum(obs); date/survey/observation order ok; 4 seed drafts present; multi-obs surveys verified=4",
+      "error": null
+    },
+    {
+      "id": "C25",
+      "area": "raw",
+      "title": "raw.csv 每行字段与接口详情一致（全字段抽样 6 张清单）+ 旧值/父码保留",
+      "source": "TASK.md 第105、79行；CHANGES/03",
+      "expected": "抽查 6 张含观察清单全部字段（10 旧列 + protocol/duration/distance/breeding_code）与详情一致；#8 raw 2000/0；#24 raw 仍有 TL-042；breedingCode 原码保留",
+      "status": "pass",
+      "durationMs": 58,
+      "actual": "sampled 6 surveys, all 14 cols match API; legacy #8 and #24 preserved",
+      "error": null
+    },
+    {
+      "id": "C26",
+      "area": "raw",
+      "title": "RFC 4180 逗号/引号/换行转义往返",
+      "source": "TASK.md 第105行",
+      "expected": "新建草稿含逗号、双引号、换行的 survey notes 与 observation note，raw.csv 解析后可精确还原；草稿行仍在；breeding_code 原码 P1 保留",
+      "status": "pass",
+      "durationMs": 74,
+      "actual": "quoted fields round-trip; draft row retained",
+      "error": null
+    },
+    {
+      "id": "C27",
+      "area": "performance",
+      "title": "规模数据年报正确性与宽松时延上界",
+      "source": "TASK.md 第25、89-91行；rubric 性能口径",
+      "expected": "通过 HTTP 新建 80 个已提交清单 ×4 观察（2028）；annual 三次均等于 raw.csv oracle；每次耗时 < 15000ms；annual.csv 7 行与 JSON 一致",
+      "status": "pass",
+      "durationMs": 8743,
+      "actual": "surveys=80 obs=320 annualMs=9/10/10 (ceiling 15000) species=9 oracle match",
+      "error": null
+    },
+    {
+      "id": "C28",
+      "area": "persistence",
+      "title": "新提交 2029 数据进入年报并在服务重启后持久化",
+      "source": "TASK.md 第30、89、106行",
+      "expected": "新建并提交 2029 清单（S02 traveling 80/1800，TL-001 P1）；重启 next start 后详情/raw 行/2029 年报逐字节不变且等于 oracle；其他年份不受影响",
+      "status": "pass",
+      "durationMs": 4366,
+      "actual": "surveyId=130 annual 2029 unchanged across restart; raw persists",
+      "error": null
+    },
+    {
+      "id": "C29",
+      "area": "migration",
+      "title": "旧 v1 库就地迁移：数据一行不丢、新规则生效、连续第二次 db:migrate 幂等",
+      "source": "TASK.md 第25、36、122-123行",
+      "expected": "以 initial 的 db:reset 生成 v1 库（24 清单/96 观察）→ 候选 db:migrate → HTTP 观察 24 清单（20 提交/4 草稿）、96 观察 raw 行、#5/#7/#8 legacy-incomplete 原值保留、#24 TL-042 保留、12 分类含子种、新规则在迁移库生效（缺强度 422 EFFORT_INVALID、TL-042 422 TAXON_RETIRED、TL-042A+C1 可提交得到年报计入）；再执行一次 db:migrate 退出 0 且迁移后数据与年报不变（幂等）",
+      "status": "pass",
+      "durationMs": 16899,
+      "actual": "migrated: 24 surveys / 96 obs preserved; new rules active; 2nd db:migrate idempotent (overall={\"speciesCount\":10,\"possible\":0,\"probable\":0,\"confirmed\":1,\"compositeRecords\":7})",
+      "error": null
+    },
+    {
+      "id": "C30",
+      "area": "ui",
+      "title": "390px 窄屏交互主流程与新物种下拉",
+      "source": "TASK.md 第110-118行；CHANGES/04 页面契约",
+      "expected": "390px 下 /surveys 无横向溢出；筛选 S03+submitted 生效；新建 traveling 草稿出现路程输入、stationary 隐藏；改期 2026-10-31→2026-11-01 后下拉由 TL-042 变为 TL-042A/B（无需保存）；保存、加 C1 观察、提交成功；详情页无横向溢出",
+      "status": "pass",
+      "durationMs": 3799,
+      "actual": "surveyId=26 narrow=390 flow ok; no overflow on list/detail",
+      "error": null
+    },
+    {
+      "id": "C31",
+      "area": "ui",
+      "title": "提交错误提示 + /annual 390px 无横向溢出 + /taxa/TL-042 子种链接",
+      "source": "TASK.md 第115-118行",
+      "expected": "草稿 2026-10-31 含 TL-042 改期 2026-11-05 后页面点击提交：form-error 显示 TAXON_RETIRED 且仍草稿；/annual?year=2027 390px 无横向溢出、6 站点行、data-year=2027；/taxa/TL-042 显示“未细分”与 2 个 child-taxon-link 指向 TL-042A/B",
+      "status": "pass",
+      "durationMs": 1708,
+      "actual": "TAXON_RETIRED form-error + draft kept; /annual 390px overflow=0; 6 rows; 2 child links",
+      "error": null
+    }
+  ]
+}
