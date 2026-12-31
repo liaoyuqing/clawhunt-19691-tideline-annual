@@ -222,7 +222,7 @@ evidence/independent/v3-indep-reference.json,evidence,original,generated-by-veri
 evidence/independent/v3-indep-rerun.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,1e62317d884093c45f250b39fc50afabe0d3b190902b92bf8103f6b2d7714937
 evidence/independent/v3-initial-baseline.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,6209f4c5365c786846832104839b3fe7fe898a090c530e1916be24e237811ee9
 evidence/independent/v3-initial-full.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,d3f66dee683791415abaff18ed3929569a0b2e19624eddcd9b3d3c7ef7965b36
-evidence/independent/v3-manifest.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,e530228cb76c9ac92f86a3cb9455256443988f97aecd1393668eba65f0cd8962
+evidence/independent/v3-manifest.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,20ff078161f408a6f51f555813b900e42e2c3d37cfb036824c01d59d9d3c2512
 evidence/independent/v3-package-run.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,e8d269e7ff46f51743bcbf71bb5277e25bc34dd2c3c640237ca627b1c3019b04
 evidence/independent/v3-reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,614df9acf6d79795e34bb0c111c49942f8ebe9005a1a4454299ae476d6bfa73d
 evidence/independent/v3-review-alt.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,43038fde3d44c52340133d6ab240e1ea48644eeee081459243e5cce30627e5b3
