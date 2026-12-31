@@ -1,0 +1,42 @@
+# v2 clean-copy rerun 2026-12-31T11:04:01.225Z node=v22.22.2
+[root install] exit=0 ms=1848 Already up to date | Done in 1.2s using pnpm v11.28.5
+[reference install] exit=0 ms=2721 Already up to date | Done in 1.9s using pnpm v11.28.5
+[reference db:reset] exit=0 ms=4600 (Use `node --trace-warnings ...` to show where the warning was created) | (node:30076) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[reference typecheck] exit=0 ms=12602 $ tsc --noEmit
+[reference build] exit=0 ms=78186 (Use `node --trace-warnings ...` to show where the warning was created) | (node:14924) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[variants/alt install] exit=0 ms=28488 + @types/react-dom 19.3.0 | + typescript 5.9.3 | Done in 27.7s using pnpm v11.28.5
+[variants/alt db:reset] exit=0 ms=2956 (Use `node --trace-warnings ...` to show where the warning was created) | (node:37624) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[variants/alt typecheck] exit=0 ms=11567 $ tsc --noEmit
+[variants/alt build] exit=0 ms=104715 (Use `node --trace-warnings ...` to show where the warning was created) | (node:5660) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[initial install] exit=0 ms=2401 Already up to date | Done in 1.3s using pnpm v11.28.5
+[initial db:reset] exit=0 ms=2899 $ node scripts/reset-db.mjs | (node:37384) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[initial typecheck] exit=0 ms=10602 $ tsc --noEmit
+[initial build] exit=0 ms=74554 (Use `node --trace-warnings ...` to show where the warning was created) | (node:32704) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-browser-only install] exit=0 ms=18162 + @types/react-dom 19.3.0 | + typescript 5.9.3 | Done in 17.4s using pnpm v11.28.5
+[controls/control-browser-only db:reset] exit=0 ms=3315 (Use `node --trace-warnings ...` to show where the warning was created) | (node:37516) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-browser-only typecheck] exit=0 ms=8639 $ tsc --noEmit
+[controls/control-browser-only build] exit=0 ms=75651 (Use `node --trace-warnings ...` to show where the warning was created) | (node:26928) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-created-at install] exit=0 ms=16984 + @types/react-dom 19.3.0 | + typescript 5.9.3 | Done in 16.3s using pnpm v11.28.5
+[controls/control-created-at db:reset] exit=0 ms=2748 (Use `node --trace-warnings ...` to show where the warning was created) | (node:28084) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-created-at typecheck] exit=0 ms=8845 $ tsc --noEmit
+[controls/control-created-at build] exit=0 ms=88666 (Use `node --trace-warnings ...` to show where the warning was created) | (node:31216) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-annual-parent install] exit=0 ms=14780 + @types/react-dom 19.3.0 | + typescript 5.9.3 | Done in 14.2s using pnpm v11.28.5
+[controls/control-annual-parent db:reset] exit=0 ms=3811 (Use `node --trace-warnings ...` to show where the warning was created) | (node:33984) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-annual-parent typecheck] exit=0 ms=8194 $ tsc --noEmit
+[controls/control-annual-parent build] exit=0 ms=68945 (Use `node --trace-warnings ...` to show where the warning was created) | (node:31508) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-hardcoded-annual install] exit=0 ms=9972 + @types/react-dom 19.3.0 | + typescript 5.9.3 | Done in 9.3s using pnpm v11.28.5
+[controls/control-hardcoded-annual db:reset] exit=0 ms=2923 (Use `node --trace-warnings ...` to show where the warning was created) | (node:24760) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+[controls/control-hardcoded-annual typecheck] exit=0 ms=7867 $ tsc --noEmit
+[controls/control-hardcoded-annual build] exit=0 ms=76647 (Use `node --trace-warnings ...` to show where the warning was created) | (node:32564) ExperimentalWarning: SQLite is an experimental feature and might change at any time | (Use `node --trace-warnings ...` to show where the warning was created)
+## official verifier runs
+[verify reference] exit=0 ms=40427 [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=54 failed=0 exit=0
+[verify alt] exit=0 ms=37201 [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=54 failed=0 exit=0
+[verify initial-baseline] exit=0 ms=8980 [verifier] smoke: 4/4 passed | [verifier] baseline: 7/7 passed | [verifier] summary: total=11 passed=11 failed=0 exit=0
+[verify initial-full] exit=1 ms=52201 [verifier] performance: 0/1 passed | [verifier] migration: 0/3 passed | [verifier] summary: total=54 passed=15 failed=39 exit=1
+[verify control-browser-only] exit=1 ms=34205 [verifier] performance: 1/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=49 failed=5 exit=1
+[verify control-created-at] exit=1 ms=41655 [verifier] performance: 1/1 passed | [verifier] migration: 3/3 passed | [verifier] summary: total=54 passed=48 failed=6 exit=1
+[verify control-annual-parent] exit=1 ms=38549 [verifier] performance: 0/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=45 failed=9 exit=1
+[verify control-hardcoded-annual] exit=1 ms=44567 [verifier] performance: 0/1 passed | [verifier] migration: 2/3 passed | [verifier] summary: total=54 passed=47 failed=7 exit=1
+## exit codes: reference=0 alt=0 initial-baseline=0 initial-full=1 control-browser-only=1 control-created-at=1 control-annual-parent=1 control-hardcoded-annual=1
+## setup failures=0 {"root":0,"reference":0,"variants/alt":0,"initial":0,"controls/control-browser-only":0,"controls/control-created-at":0,"controls/control-annual-parent":0,"controls/control-hardcoded-annual":0}
+# finished 2026-12-31T11:21:33.351Z

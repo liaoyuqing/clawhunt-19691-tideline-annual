@@ -210,6 +210,15 @@ evidence/initial-full.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes
 evidence/reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,3ae8a59f679f69d72dec77732bcdf87250bb2b4911ea7fce65e8865e34f46862
 evidence/screenshots/ui-annual-2026.png,evidence,original,generated-by-verifier,CC-BY-4.0,yes,d4641c74281a486bd74636755c0d4578ad5dd7aa01ce76e118a8bb5641aef7f7
 evidence/screenshots/ui-survey-submitted.png,evidence,original,generated-by-verifier,CC-BY-4.0,yes,1eb0380a8b36dbf11ca25e7bb62adee065f52babd8601b83f60d80f32744fd00
+evidence/v2-clean-alt.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,3987f4d49188a7e3d9bcd2c97ff4aa39fe41125ea6b9218b70aed43b0b8e2990
+evidence/v2-clean-control-annual-parent.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,52bd26c0f9b7d0b8bc935b6a08d952c8e363b6ee76bf3189dd169362d711888a
+evidence/v2-clean-control-browser-only.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,f37382bef5f1099ad89e84ae494ecc2d5b4447173917f76c56bf33bb5ae514d6
+evidence/v2-clean-control-created-at.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,1cb25fea3466ca23b158b972d8e4db3e4e6be3ee2f964cac2fc31853d1d408c7
+evidence/v2-clean-control-hardcoded-annual.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,269e0f5ce82322466b9bd8055d1b309b7eb4201dbcc54303bf280fbffe96bfe8
+evidence/v2-clean-initial-baseline.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,7f027e7f6596de1d829bccf92283e500476ad4f14f41008ec95a45e3ca87d1fd
+evidence/v2-clean-initial-full.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,2499534e0d1bf7b27fa3106d6fd4645aea0bc75b1a9eb93e7e9a879e9508370d
+evidence/v2-clean-reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,d5813fa93824f831ad989ca4277765219b19ec35ee7766186977b4f1bbb28d65
+evidence/v2-clean-run.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,9a6aece704ebf4df7ed318e7f5e55ef516331415ec095bdbaaa7ee1380c8f94c
 evidence/v2-package-alt.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,ebaf215f1eb41f4f2ead3fd8bded6926f49a78b6ea7bd6879bb058b1aec12456
 evidence/v2-package-control-annual-parent.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,14418afa01cd96719026de073b6fe9a2ac7cbc7c092a8c6b191ba7eb86a6c234
 evidence/v2-package-control-browser-only.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,3d9ac1610e53da1527846307720cb091f7fe65dcdd751bb9cdb3057b6a87c270

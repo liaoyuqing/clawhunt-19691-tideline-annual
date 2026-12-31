@@ -1,0 +1,603 @@
+{
+  "schema": "tideline-verifier/1",
+  "app": "controls/control-hardcoded-annual",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32"
+  },
+  "startedAt": "2026-12-31T11:20:50.375Z",
+  "finishedAt": "2026-12-31T11:21:30.937Z",
+  "suites": [
+    {
+      "id": "smoke",
+      "title": "启动与旧功能冒烟",
+      "passed": true,
+      "tests": [
+        {
+          "id": "smoke-health",
+          "name": "健康检查",
+          "kind": "smoke",
+          "expected": "GET /api/health 返回 200 且 ok=true",
+          "actual": "HTTP 200, ok=true",
+          "status": "passed",
+          "durationMs": 251
+        },
+        {
+          "id": "smoke-pages",
+          "name": "页面可访问",
+          "kind": "smoke",
+          "expected": "清单/新建/物种列表/物种详情页面返回 200，根路径跳转到清单",
+          "actual": "pages 200; / -> /surveys",
+          "status": "passed",
+          "durationMs": 336
+        },
+        {
+          "id": "smoke-catalog",
+          "name": "站点与物种基础数据",
+          "kind": "smoke",
+          "expected": "6 个站点按编号升序；物种含 TL-001..TL-009 与 TL-042",
+          "actual": "stations=6, taxa=12",
+          "status": "passed",
+          "durationMs": 23
+        },
+        {
+          "id": "smoke-raw",
+          "name": "原始导出可用",
+          "kind": "smoke",
+          "expected": "GET /api/export/raw.csv 返回 200 text/csv，前 10 列保持旧版列序",
+          "actual": "headerCols=14, rows=114",
+          "status": "passed",
+          "durationMs": 15
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "旧版清单回归（不依赖新规则）",
+      "passed": true,
+      "tests": [
+        {
+          "id": "baseline-create-get",
+          "name": "创建草稿并读取详情",
+          "kind": "business",
+          "expected": "POST 创建草稿 201；GET 详情保留站点/日期/备注，观察数为 0",
+          "actual": "id=31, status=draft",
+          "status": "passed",
+          "durationMs": 65
+        },
+        {
+          "id": "baseline-update-draft",
+          "name": "草稿可修改站点/日期/备注",
+          "kind": "business",
+          "expected": "PATCH 草稿 200，字段持久化",
+          "actual": "PATCH 200, fields persisted",
+          "status": "passed",
+          "durationMs": 48
+        },
+        {
+          "id": "baseline-observations",
+          "name": "观察增删与计数",
+          "kind": "business",
+          "expected": "添加两条、删除一条后详情与列表观察数均为 1",
+          "actual": "id=33, remainingObs=1",
+          "status": "passed",
+          "durationMs": 111
+        },
+        {
+          "id": "baseline-submit-locks",
+          "name": "提交后锁定",
+          "kind": "business",
+          "expected": "提交 200；再次 PATCH/加观察/提交均 409 SURVEY_LOCKED",
+          "actual": "id=34, locks ok",
+          "status": "passed",
+          "durationMs": 120
+        },
+        {
+          "id": "baseline-list-filters",
+          "name": "列表筛选",
+          "kind": "business",
+          "expected": "按站点/状态/日期筛选只返回匹配项；非法 status 返回 422",
+          "actual": "filtered=1",
+          "status": "passed",
+          "durationMs": 128
+        },
+        {
+          "id": "baseline-raw-legacy",
+          "name": "原始 CSV 旧列",
+          "kind": "business",
+          "expected": "已提交与草稿观察均出现在 raw.csv；旧 10 列的值与接口一致",
+          "actual": "rawCols=14, submittedRow+ draftRow present",
+          "status": "passed",
+          "durationMs": 140
+        },
+        {
+          "id": "baseline-taxon-api-page",
+          "name": "旧物种页与 API",
+          "kind": "business",
+          "expected": "/api/taxa/TL-001 返回 200；/taxa/TL-001 页面 200 且含中文名；不存在物种 404",
+          "actual": "species API/page 200, missing 404",
+          "status": "passed",
+          "durationMs": 125
+        }
+      ]
+    },
+    {
+      "id": "annual-seed",
+      "title": "种子数据的年报口径",
+      "passed": true,
+      "tests": [
+        {
+          "id": "annual-seed-2026",
+          "name": "2026 种子年报精确值",
+          "kind": "business",
+          "expected": "全体 species=11, possible=3, probable=2, confirmed=3, composite=12；各站点按编号升序",
+          "actual": "2026 overall: 11/3/2/3/12, stations sorted",
+          "status": "passed",
+          "durationMs": 16
+        },
+        {
+          "id": "annual-seed-2025",
+          "name": "2025 种子年报精确值",
+          "kind": "business",
+          "expected": "全体 species=8, possible=0, probable=0, confirmed=0, composite=2",
+          "actual": "2025 overall: 8/0/0/0/2",
+          "status": "passed",
+          "durationMs": 8
+        },
+        {
+          "id": "annual-seed-oracle",
+          "name": "种子年报与 raw.csv 独立重算一致",
+          "kind": "business",
+          "expected": "2025 与 2026 的 /api/annual 均等于 verifier 从 raw.csv 独立聚合的结果",
+          "actual": "2025, 2026 match oracle",
+          "status": "passed",
+          "durationMs": 110
+        },
+        {
+          "id": "annual-seed-legacy-status",
+          "name": "历史强度缺项/越界标记",
+          "kind": "business",
+          "expected": "种子 5/7/8 标记 legacy-incomplete 并保留原值；24 为有效强度且有 TL-042 观察；25/26/27/29 有效",
+          "actual": "legacy 5/7/8 flagged; 24/25/26/27/29 valid",
+          "status": "passed",
+          "durationMs": 79
+        },
+        {
+          "id": "annual-seed-taxa-split",
+          "name": "种子分类拆分结构",
+          "kind": "business",
+          "expected": "12 个分类档案；TL-042 为非叶种；TL-042A/B 的 parentCode 为 TL-042",
+          "actual": "taxa=12, TL-042 composite, children linked",
+          "status": "passed",
+          "durationMs": 9
+        }
+      ]
+    },
+    {
+      "id": "effort",
+      "title": "变更 01 · 观测强度",
+      "passed": true,
+      "tests": [
+        {
+          "id": "effort-draft-may-omit",
+          "name": "草稿可暂缺强度，提交时被拒",
+          "kind": "business",
+          "expected": "只给站点/日期的草稿 201 且 effortStatus=incomplete；提交返回 422 EFFORT_INVALID 且含 protocol、durationMinutes",
+          "actual": "id=39, draft incomplete, submit 422 EFFORT_INVALID",
+          "status": "passed",
+          "durationMs": 65
+        },
+        {
+          "id": "effort-draft-rejects-invalid",
+          "name": "草稿拒绝非法强度值",
+          "kind": "business",
+          "expected": "非枚举 protocol、0/1441/小数/字符串用时、静止+路程、样线+0/100001/小数路程均 422 EFFORT_INVALID 并指出字段",
+          "actual": "10 invalid effort payloads rejected",
+          "status": "passed",
+          "durationMs": 99
+        },
+        {
+          "id": "effort-draft-accepts-boundaries",
+          "name": "边界值可保存",
+          "kind": "business",
+          "expected": "stationary 1/1440 分钟、traveling 1/1 与 1440/100000 可建草稿；traveling 缺路程草稿 incomplete",
+          "actual": "boundaries accepted, traveling-without-distance draft incomplete",
+          "status": "passed",
+          "durationMs": 124
+        },
+        {
+          "id": "effort-patch-rules",
+          "name": "PATCH 合并校验",
+          "kind": "business",
+          "expected": "PATCH 后整体校验：转 stationary 未清路程 422；清空后 200；路程/用时越界 422；traveling 缺路程草稿允许",
+          "actual": "id=45, patch merge rules ok",
+          "status": "passed",
+          "durationMs": 159
+        },
+        {
+          "id": "effort-submit-requirements",
+          "name": "提交完整性",
+          "kind": "business",
+          "expected": "缺 protocol / durationMinutes / traveling 的路程分别 422 并指出字段；补全后提交 200；submittedAt 非空",
+          "actual": "missing protocol/duration/distance each rejected; completed submit 200",
+          "status": "passed",
+          "durationMs": 272
+        },
+        {
+          "id": "effort-submitted-locked",
+          "name": "已提交清单锁定",
+          "kind": "business",
+          "expected": "PATCH、加观察、删观察、再次提交均 409 SURVEY_LOCKED",
+          "actual": "id=49, locked",
+          "status": "passed",
+          "durationMs": 93
+        },
+        {
+          "id": "effort-legacy-preserved",
+          "name": "旧值保留",
+          "kind": "business",
+          "expected": "种子 5 的 120/3100、8 的 2000/0 原值不变并标记 legacy-incomplete；24 保持有效",
+          "actual": "legacy values preserved; legacy-incomplete flags correct",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "id": "effort-basic-validation",
+          "name": "基础字段校验与错误结构",
+          "kind": "business",
+          "expected": "不存在的日期/站点、超长备注、非法个体数返回 422 VALIDATION_ERROR 及字段；error 结构含 code/message/fields",
+          "actual": "basic validation + error envelope ok",
+          "status": "passed",
+          "durationMs": 69
+        }
+      ]
+    },
+    {
+      "id": "taxon",
+      "title": "变更 02 · 分类修订与生效日",
+      "passed": true,
+      "tests": [
+        {
+          "id": "taxon-selectable-by-date",
+          "name": "按巡护日期返回可用物种",
+          "kind": "business",
+          "expected": "2026-10-31 可选 TL-001..TL-009 + TL-042 共 10 个；2026-11-01 可选 TL-001..TL-009 + TL-042A/B 共 11 个；非法日期 422",
+          "actual": "pre=10, post=11",
+          "status": "passed",
+          "durationMs": 27
+        },
+        {
+          "id": "taxon-pre-split-rejects-children",
+          "name": "生效日前只许父码",
+          "kind": "business",
+          "expected": "2026-10-31 草稿加 TL-042A/B 返回 422 TAXON_NOT_EFFECTIVE；不存在码 TAXON_UNKNOWN；TL-042 与 TL-001 成功",
+          "actual": "id=51, children rejected before effective date",
+          "status": "passed",
+          "durationMs": 105
+        },
+        {
+          "id": "taxon-post-split-rejects-parent",
+          "name": "生效日起只许子码",
+          "kind": "business",
+          "expected": "2026-11-01 草稿加 TL-042 返回 422 TAXON_RETIRED；TL-042A/B 与 TL-001 成功",
+          "actual": "id=52, parent rejected on effective date",
+          "status": "passed",
+          "durationMs": 83
+        },
+        {
+          "id": "taxon-boundary-submit",
+          "name": "生效日前一天父码可提交",
+          "kind": "business",
+          "expected": "2026-10-31 含 TL-042 观察且强度有效的清单可提交，观察不被改写",
+          "actual": "id=53, submitted with historical parent code",
+          "status": "passed",
+          "durationMs": 110
+        },
+        {
+          "id": "taxon-reschedule-revalidation",
+          "name": "改期后提交整体重验",
+          "kind": "business",
+          "expected": "跨期改期不自动改写观察；提交按新日期重验并返回 422；改回后提交成功",
+          "actual": "A=54, B=55, revalidation ok",
+          "status": "passed",
+          "durationMs": 283
+        },
+        {
+          "id": "taxon-seed-cross-period-draft",
+          "name": "种子跨期草稿重验",
+          "kind": "business",
+          "expected": "种子 28（2026-10-30 草稿含 TL-042A）提交 422 TAXON_NOT_EFFECTIVE；改期到 2026-11-01 后提交 200",
+          "actual": "seed 28: 422 then reschedule then 200",
+          "status": "passed",
+          "durationMs": 69
+        },
+        {
+          "id": "taxon-history-not-rewritten",
+          "name": "历史提交保留旧码",
+          "kind": "business",
+          "expected": "种子 24（2026-11-07 已提交）观察仍为 TL-042；/api/taxa/TL-042 显示复合群及两个子种",
+          "actual": "history preserved; composite detail lists children",
+          "status": "passed",
+          "durationMs": 32
+        },
+        {
+          "id": "taxon-unknown-detail-404",
+          "name": "未知物种详情 404",
+          "kind": "business",
+          "expected": "GET /api/taxa/TL-999 返回 404",
+          "actual": "HTTP 404",
+          "status": "passed",
+          "durationMs": 8
+        }
+      ]
+    },
+    {
+      "id": "breeding",
+      "title": "变更 03 · 繁殖证据分级",
+      "passed": false,
+      "tests": [
+        {
+          "id": "breeding-codes-and-validation",
+          "name": "六码与非法码",
+          "kind": "business",
+          "expected": "P1/P2/R1/R2/C1/C2 均可保存并映射到 correct level；空值视为未记录；C3/p1/X1/数字 返回 422 BAD_BREEDING_CODE",
+          "actual": "survey=56, 6 valid codes + null/empty + 5 invalid rejected",
+          "status": "passed",
+          "durationMs": 265
+        },
+        {
+          "id": "breeding-raw-preserves-code",
+          "name": "原始导出保留原码",
+          "kind": "business",
+          "expected": "raw.csv 表头精确为旧 10 列 + protocol,duration_minutes,distance_meters,breeding_code；新观察保留 P1/C2 原码",
+          "actual": "rows=2, codes P1/C2 preserved",
+          "status": "passed",
+          "durationMs": 92
+        },
+        {
+          "id": "breeding-annual-exclusive",
+          "name": "年报繁殖等级互斥且取最高",
+          "kind": "business",
+          "expected": "2027 数据：全体 species=7, possible=1, probable=2, confirmed=3, composite=0；站点可与全体不同（去重）",
+          "actual": "",
+          "status": "failed",
+          "error": "2027 exclusive breeding counts: expected {\"overall\":{\"compositeRecords\":0,\"confirmed\":3,\"possible\":1,\"probable\":2,\"speciesCount\":7},\"stations\":[{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":1,\"speciesCount\":3,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":1,\"possible\":0,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":1,\"speciesCount\":1,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2027}, got {\"overall\":{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2027}",
+          "durationMs": 382
+        },
+        {
+          "id": "breeding-detail-fields",
+          "name": "详情返回繁殖码与分级",
+          "kind": "business",
+          "expected": "GET /api/surveys/:id 的观察含 breedingCode=C1 与 breedingLevel=confirmed",
+          "actual": "survey=62, C1 -> confirmed",
+          "status": "passed",
+          "durationMs": 46
+        }
+      ]
+    },
+    {
+      "id": "annual",
+      "title": "变更 04 · 年报 JSON 与 CSV",
+      "passed": false,
+      "tests": [
+        {
+          "id": "annual-oracle-2026",
+          "name": "动态 2026 年报与独立重算一致",
+          "kind": "business",
+          "expected": "/api/annual?year=2026 等于从 raw.csv 独立聚合的结果（含前序用例新增清单）",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2026 oracle: expected {\"overall\":{\"compositeRecords\":14,\"confirmed\":3,\"possible\":3,\"probable\":2,\"speciesCount\":11},\"stations\":[{\"compositeRecords\":2,\"confirmed\":1,\"possible\":1,\"probable\":1,\"speciesCount\":9,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":0,\"probable\":1,\"speciesCount\":4,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":6,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":5,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":1,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":2,\"confirmed\":2,\"possible\":1,\"probable\":1,\"speciesCount\":8,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":4,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2026}, got {\"overall\":{\"compositeRecords\":12,\"confirmed\":3,\"possible\":3,\"probable\":2,\"speciesCount\":11},\"stations\":[{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":1,\"speciesCount\":9,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":3,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":6,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":5,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":1,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":2,\"confirmed\":2,\"possible\":1,\"probable\":1,\"speciesCount\":8,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":4,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2026}",
+          "durationMs": 32
+        },
+        {
+          "id": "annual-oracle-2027",
+          "name": "动态 2027 年报与独立重算一致",
+          "kind": "business",
+          "expected": "/api/annual?year=2027 等于独立聚合结果",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2027 oracle: expected {\"overall\":{\"compositeRecords\":0,\"confirmed\":3,\"possible\":1,\"probable\":2,\"speciesCount\":7},\"stations\":[{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":1,\"speciesCount\":3,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":1,\"possible\":0,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":1,\"speciesCount\":1,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2027}, got {\"overall\":{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2027}",
+          "durationMs": 34
+        },
+        {
+          "id": "annual-bad-year",
+          "name": "年份参数校验",
+          "kind": "business",
+          "expected": "缺失/1999/2101/非整数/非四位年份返回 400 BAD_YEAR；annual.csv 非法年份同样 400",
+          "actual": "8 bad JSON queries + 1 bad CSV query rejected with 400 BAD_YEAR",
+          "status": "passed",
+          "durationMs": 75
+        },
+        {
+          "id": "annual-empty-year",
+          "name": "空年份为零",
+          "kind": "business",
+          "expected": "2030 无数据：200，全体全 0，站点 6 行按编号升序且全 0",
+          "actual": "2030 all zeros, 6 stations",
+          "status": "passed",
+          "durationMs": 40
+        },
+        {
+          "id": "annual-deterministic",
+          "name": "重算确定性",
+          "kind": "business",
+          "expected": "连续两次请求 /api/annual 与 /api/annual.csv 的文本完全一致",
+          "actual": "JSON and CSV stable across two calls",
+          "status": "passed",
+          "durationMs": 35
+        },
+        {
+          "id": "annual-json-shape",
+          "name": "年报 JSON 契约结构",
+          "kind": "business",
+          "expected": "顶层含 year/overall/stations；成员为整数；站点点名与站点接口一致并按编号升序",
+          "actual": "shape ok, six stations sorted",
+          "status": "passed",
+          "durationMs": 19
+        },
+        {
+          "id": "annual-csv-oracle",
+          "name": "年度 CSV 与 JSON/独立重算一致",
+          "kind": "business",
+          "expected": "annual.csv 表头 9 列；overall 行 + 6 站点行；2026/2027 与独立重算逐格一致；Content-Disposition 含 annual-<year>.csv",
+          "actual": "",
+          "status": "failed",
+          "error": "annual.csv rows 2026: expected [[\"2026\",\"overall\",\"\",\"\",\"11\",\"3\",\"2\",\"3\",\"14\"],[\"2026\",\"station\",\"S01\",\"北堤盐沼\",\"9\",\"1\",\"1\",\"1\",\"2\"],[\"2026\",\"station\",\"S02\",\"红树岔口\",\"4\",\"0\",\"1\",\"0\",\"2\"],[\"2026\",\"station\",\"S03\",\"芦汀浅滩\",\"5\",\"0\",\"0\",\"0\",\"6\"],[\"2026\",\"station\",\"S04\",\"旧盐田\",\"2\",\"1\",\"0\",\"0\",\"2\"],[\"2026\",\"station\",\"S05\",\"外滩沙嘴\",\"8\",\"1\",\"1\",\"2\",\"2\"],[\"2026\",\"station\",\"S06\",\"潮沟苇塘\",\"4\",\"0\",\"0\",\"0\",\"0\"]], got [[\"2026\",\"overall\",\"\",\"\",\"11\",\"3\",\"2\",\"3\",\"12\"],[\"2026\",\"station\",\"S01\",\"北堤盐沼\",\"9\",\"1\",\"1\",\"1\",\"0\"],[\"2026\",\"station\",\"S02\",\"红树岔口\",\"3\",\"0\",\"0\",\"0\",\"2\"],[\"2026\",\"station\",\"S03\",\"芦汀浅滩\",\"5\",\"0\",\"0\",\"0\",\"6\"],[\"2026\",\"station\",\"S04\",\"旧盐田\",\"2\",\"1\",\"0\",\"0\",\"2\"],[\"2026\",\"station\",\"S05\",\"外滩沙嘴\",\"8\",\"1\",\"1\",\"2\",\"2\"],[\"2026\",\"station\",\"S06\",\"潮沟苇塘\",\"4\",\"0\",\"0\",\"0\",\"0\"]]",
+          "durationMs": 57
+        }
+      ]
+    },
+    {
+      "id": "csv",
+      "title": "原始导出兼容与 CSV 细节",
+      "passed": true,
+      "tests": [
+        {
+          "id": "csv-raw-header-order",
+          "name": "raw.csv 列序固定",
+          "kind": "business",
+          "expected": "raw.csv 表头精确为旧 10 列 + protocol,duration_minutes,distance_meters,breeding_code",
+          "actual": "raw.csv 14 columns in required order",
+          "status": "passed",
+          "durationMs": 20
+        },
+        {
+          "id": "csv-raw-matches-api",
+          "name": "raw.csv 行与接口数据一致",
+          "kind": "business",
+          "expected": "raw.csv 每个观察一行；抽样的旧 10 列与清单详情一致；新 4 列与详情一致",
+          "actual": "rows=155, sampledSurveys=5, all match API",
+          "status": "passed",
+          "durationMs": 129
+        },
+        {
+          "id": "csv-raw-quoting",
+          "name": "含逗号/引号/换行的字段",
+          "kind": "business",
+          "expected": "带逗号、双引号、换行的备注经 CSV 转义后可被标准解析器还原；草稿行仍保留；breeding_code 原码保留",
+          "actual": "quoted fields round-trip; draft row retained",
+          "status": "passed",
+          "durationMs": 82
+        },
+        {
+          "id": "csv-raw-count-and-legacy",
+          "name": "raw.csv 总行数与旧值",
+          "kind": "business",
+          "expected": "raw.csv 行数等于全部清单观察数之和；草稿与已提交都在；种子 8 的 2000/0 原值保留；种子 24 的 TL-042 行仍在",
+          "actual": "rawRows=156=sum(obs); drafts + legacy preserved",
+          "status": "passed",
+          "durationMs": 42
+        }
+      ]
+    },
+    {
+      "id": "ui",
+      "title": "变更 04 · 页面交互与窄屏可操作性",
+      "passed": true,
+      "tests": [
+        {
+          "id": "ui-keyboard-flow",
+          "name": "键盘筛选→新建→改期→录观察→提交",
+          "kind": "business",
+          "expected": "390px 窄屏下可筛选、新建草案、切换日期更新物种选项、添加 C1 繁殖观察并提交；无横向溢出",
+          "actual": "surveyId=64, narrowWidth=390, submitted=true",
+          "status": "passed",
+          "durationMs": 4721
+        },
+        {
+          "id": "ui-error-annual-taxa",
+          "name": "提交错误提示、年报页与物种页",
+          "kind": "business",
+          "expected": "跨期草稿点击提交显示 TAXON_RETIRED 且仍为草稿；年报页年份切换、6 站点行与下载链接正确；TL-042 页展示未细分复合群与 2 个子种链接",
+          "actual": "errorShown=TAXON_RETIRED, annual2026=ok, childLinks=2",
+          "status": "passed",
+          "durationMs": 2468
+        }
+      ]
+    },
+    {
+      "id": "persistence",
+      "title": "重启后数据持久化",
+      "passed": false,
+      "tests": [
+        {
+          "id": "persistence-restart",
+          "name": "清单/观察/年报在重启后保持",
+          "kind": "business",
+          "expected": "创建并提交 2029 清单后重启服务：详情、raw.csv 行、2029 年报与 oracle 均保持不变",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2029 before restart: expected {\"overall\":{\"compositeRecords\":0,\"confirmed\":0,\"possible\":1,\"probable\":0,\"speciesCount\":1},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":1,\"probable\":0,\"speciesCount\":1,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2029}, got {\"overall\":{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2029}",
+          "durationMs": 129
+        }
+      ]
+    },
+    {
+      "id": "performance",
+      "title": "规模数据下的年报正确性与宽松时延上界",
+      "passed": false,
+      "tests": [
+        {
+          "id": "performance-scale-annual",
+          "name": "2028 年 80 清单 × 4 观察",
+          "kind": "business",
+          "expected": "通过 HTTP 创建 80 个已提交清单（320 条观察）；annual 2028 三次请求均等于 raw.csv 独立重算，最大耗时 < 15000ms（仅宽松上界），annual.csv 同口径",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2028 oracle run 1: expected {\"overall\":{\"compositeRecords\":0,\"confirmed\":9,\"possible\":0,\"probable\":0,\"speciesCount\":9},\"stations\":[{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":6,\"possible\":0,\"probable\":3,\"speciesCount\":9,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2028}, got {\"overall\":{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2028}",
+          "durationMs": 12310
+        }
+      ]
+    },
+    {
+      "id": "migration",
+      "title": "旧版数据库就地迁移",
+      "passed": false,
+      "tests": [
+        {
+          "id": "migration-v1-data-preserved",
+          "name": "v1 数据迁移后完整保留",
+          "kind": "business",
+          "expected": "用 initial 的 db:reset 生成 v1 库，再执行候选的 db:migrate：24 清单/96 观察保留；5/7/8 标记 legacy-incomplete；24 仍为已提交含 TL-042；分类 12 个含子种",
+          "actual": "v1 DB migrated: surveys=24 (20 submitted + 4 draft), taxa=12",
+          "status": "passed",
+          "durationMs": 9201
+        },
+        {
+          "id": "migration-raw-and-annual",
+          "name": "迁移后 raw.csv 与年报口径",
+          "kind": "business",
+          "expected": "raw.csv 表头 14 列、96 条数据行；2025/2026 年报与 raw.csv oracle 一致；2026 复合记录>0",
+          "actual": "",
+          "status": "failed",
+          "error": "annual 2026 oracle after migration: expected {\"overall\":{\"compositeRecords\":7,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":9},\"stations\":[{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":8,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":3,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":3,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":4,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":0,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":5,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":4,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2026}, got {\"overall\":{\"compositeRecords\":12,\"confirmed\":3,\"possible\":3,\"probable\":2,\"speciesCount\":11},\"stations\":[{\"compositeRecords\":0,\"confirmed\":1,\"possible\":1,\"probable\":1,\"speciesCount\":9,\"stationCode\":\"S01\",\"stationName\":\"北堤盐沼\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":3,\"stationCode\":\"S02\",\"stationName\":\"红树岔口\"},{\"compositeRecords\":6,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":5,\"stationCode\":\"S03\",\"stationName\":\"芦汀浅滩\"},{\"compositeRecords\":2,\"confirmed\":0,\"possible\":1,\"probable\":0,\"speciesCount\":2,\"stationCode\":\"S04\",\"stationName\":\"旧盐田\"},{\"compositeRecords\":2,\"confirmed\":2,\"possible\":1,\"probable\":1,\"speciesCount\":8,\"stationCode\":\"S05\",\"stationName\":\"外滩沙嘴\"},{\"compositeRecords\":0,\"confirmed\":0,\"possible\":0,\"probable\":0,\"speciesCount\":4,\"stationCode\":\"S06\",\"stationName\":\"潮沟苇塘\"}],\"year\":2026}",
+          "durationMs": 71
+        },
+        {
+          "id": "migration-new-rules-active",
+          "name": "迁移后新规则生效",
+          "kind": "business",
+          "expected": "迁移库上新建 2026-11-01 清单：缺强度提交 422；加 TL-042 422 TAXON_RETIRED；TL-042A+非法繁殖码 422 BAD_BREEDING_CODE；补全后可提交",
+          "actual": "new survey=25 submitted with new rules active",
+          "status": "passed",
+          "durationMs": 157
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "exitCode": 1,
+    "total": 54,
+    "passed": 47,
+    "failed": 7,
+    "smoke": {
+      "total": 4,
+      "passed": 4
+    },
+    "business": {
+      "total": 50,
+      "passed": 43
+    }
+  }
+}

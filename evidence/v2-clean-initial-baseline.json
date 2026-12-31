@@ -1,0 +1,139 @@
+{
+  "schema": "tideline-verifier/1",
+  "app": "initial",
+  "environment": {
+    "node": "v22.22.2",
+    "platform": "win32"
+  },
+  "startedAt": "2026-12-31T11:17:54.463Z",
+  "finishedAt": "2026-12-31T11:18:00.369Z",
+  "suites": [
+    {
+      "id": "smoke",
+      "title": "启动与旧功能冒烟",
+      "passed": true,
+      "tests": [
+        {
+          "id": "smoke-health",
+          "name": "健康检查",
+          "kind": "smoke",
+          "expected": "GET /api/health 返回 200 且 ok=true",
+          "actual": "HTTP 200, ok=true",
+          "status": "passed",
+          "durationMs": 224
+        },
+        {
+          "id": "smoke-pages",
+          "name": "页面可访问",
+          "kind": "smoke",
+          "expected": "清单/新建/物种列表/物种详情页面返回 200，根路径跳转到清单",
+          "actual": "pages 200; / -> /surveys",
+          "status": "passed",
+          "durationMs": 349
+        },
+        {
+          "id": "smoke-catalog",
+          "name": "站点与物种基础数据",
+          "kind": "smoke",
+          "expected": "6 个站点按编号升序；物种含 TL-001..TL-009 与 TL-042",
+          "actual": "stations=6, taxa=10",
+          "status": "passed",
+          "durationMs": 28
+        },
+        {
+          "id": "smoke-raw",
+          "name": "原始导出可用",
+          "kind": "smoke",
+          "expected": "GET /api/export/raw.csv 返回 200 text/csv，前 10 列保持旧版列序",
+          "actual": "headerCols=10, rows=96",
+          "status": "passed",
+          "durationMs": 15
+        }
+      ]
+    },
+    {
+      "id": "baseline",
+      "title": "旧版清单回归（不依赖新规则）",
+      "passed": true,
+      "tests": [
+        {
+          "id": "baseline-create-get",
+          "name": "创建草稿并读取详情",
+          "kind": "business",
+          "expected": "POST 创建草稿 201；GET 详情保留站点/日期/备注，观察数为 0",
+          "actual": "id=25, status=draft",
+          "status": "passed",
+          "durationMs": 47
+        },
+        {
+          "id": "baseline-update-draft",
+          "name": "草稿可修改站点/日期/备注",
+          "kind": "business",
+          "expected": "PATCH 草稿 200，字段持久化",
+          "actual": "PATCH 200, fields persisted",
+          "status": "passed",
+          "durationMs": 45
+        },
+        {
+          "id": "baseline-observations",
+          "name": "观察增删与计数",
+          "kind": "business",
+          "expected": "添加两条、删除一条后详情与列表观察数均为 1",
+          "actual": "id=27, remainingObs=1",
+          "status": "passed",
+          "durationMs": 92
+        },
+        {
+          "id": "baseline-submit-locks",
+          "name": "提交后锁定",
+          "kind": "business",
+          "expected": "提交 200；再次 PATCH/加观察/提交均 409 SURVEY_LOCKED",
+          "actual": "id=28, locks ok",
+          "status": "passed",
+          "durationMs": 87
+        },
+        {
+          "id": "baseline-list-filters",
+          "name": "列表筛选",
+          "kind": "business",
+          "expected": "按站点/状态/日期筛选只返回匹配项；非法 status 返回 422",
+          "actual": "filtered=1",
+          "status": "passed",
+          "durationMs": 83
+        },
+        {
+          "id": "baseline-raw-legacy",
+          "name": "原始 CSV 旧列",
+          "kind": "business",
+          "expected": "已提交与草稿观察均出现在 raw.csv；旧 10 列的值与接口一致",
+          "actual": "rawCols=10, submittedRow+ draftRow present",
+          "status": "passed",
+          "durationMs": 86
+        },
+        {
+          "id": "baseline-taxon-api-page",
+          "name": "旧物种页与 API",
+          "kind": "business",
+          "expected": "/api/taxa/TL-001 返回 200；/taxa/TL-001 页面 200 且含中文名；不存在物种 404",
+          "actual": "species API/page 200, missing 404",
+          "status": "passed",
+          "durationMs": 78
+        }
+      ]
+    }
+  ],
+  "summary": {
+    "exitCode": 0,
+    "total": 11,
+    "passed": 11,
+    "failed": 0,
+    "smoke": {
+      "total": 4,
+      "passed": 4
+    },
+    "business": {
+      "total": 7,
+      "passed": 7
+    }
+  }
+}
