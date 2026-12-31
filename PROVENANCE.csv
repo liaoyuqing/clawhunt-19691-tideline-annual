@@ -217,10 +217,13 @@ evidence/independent/v3-control-annual-parent.json,evidence,original,generated-b
 evidence/independent/v3-control-browser-only.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,8ba82b7ab539814b01509e4f147cc6938314ea66acd3e5c3bf313e20260410c5
 evidence/independent/v3-control-created-at.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,2575983b4c3ad3307e4e81a8788e33d744848a8ad5d93d2ffb4acca4b5f13bed
 evidence/independent/v3-control-hardcoded-annual.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,1212e9d088fb0aadc36e4c9f600f704277f1bbbeb35f1d476decb7c7d058254a
+evidence/independent/v3-indep-alt.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,9daff50ab3f712571d4ef09ce2fd783824823583161bdeed46bac532683cb1ff
+evidence/independent/v3-indep-reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,c4e2b36c8a05333bbec5aadb34b5289316c28a45cf964e80d01caefb1b1bfc4f
+evidence/independent/v3-indep-rerun.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,1e62317d884093c45f250b39fc50afabe0d3b190902b92bf8103f6b2d7714937
 evidence/independent/v3-initial-baseline.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,6209f4c5365c786846832104839b3fe7fe898a090c530e1916be24e237811ee9
 evidence/independent/v3-initial-full.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,d3f66dee683791415abaff18ed3929569a0b2e19624eddcd9b3d3c7ef7965b36
 evidence/independent/v3-manifest.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,e530228cb76c9ac92f86a3cb9455256443988f97aecd1393668eba65f0cd8962
-evidence/independent/v3-package-run.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,96f4e62c70512f0f6cb40f1f5e8149c104f25a7e4101faa8444551b5f646f69d
+evidence/independent/v3-package-run.log,evidence,original,generated-by-verifier,CC-BY-4.0,yes,e8d269e7ff46f51743bcbf71bb5277e25bc34dd2c3c640237ca627b1c3019b04
 evidence/independent/v3-reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,614df9acf6d79795e34bb0c111c49942f8ebe9005a1a4454299ae476d6bfa73d
 evidence/independent/v3-review-alt.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,43038fde3d44c52340133d6ab240e1ea48644eeee081459243e5cce30627e5b3
 evidence/independent/v3-review-reference.json,evidence,original,generated-by-verifier,CC-BY-4.0,yes,952cb078ced987a393b009e81b2cd3da1a9d0fbd270d2182c82db6e66070127f

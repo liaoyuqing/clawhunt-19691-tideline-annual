@@ -17,3 +17,6 @@
 [manifest] exit=1 ms=2964 PASS evidence-summaries: reference/alt 54/54; initial baseline 11/11; initial full fails 39; four controls caught | FAIL provenance-hashes: sha256 mismatch for README.md | PASS secret-pattern-scan: no platform key or Authorization Bearer pattern | manifest: checks=8 passed=7 failed=1
 ## manifest exit=1
 # finished 2026-12-31T13:18:50.753Z
+## follow-up (not part of the automated sequence above): the manifest line above ran before the new files were added to PROVENANCE.csv
+## follow-up: after `node scripts/provenance.mjs` (rows=409), `node verifier/manifest.mjs` was re-run: checks=8 passed=8 failed=0 exit=0 (see v3-manifest.log)
+## follow-up: in-repo reproduction of verifier/independent/indep-review.mjs: reference 29/29 exit=0, variants/alt 29/29 exit=0 (see v3-indep-rerun.log, v3-indep-reference.json, v3-indep-alt.json)
